@@ -27,6 +27,45 @@ fn root() -> PathBuf {
         .to_owned()
 }
 const ORIGIN: &str = "https://pulse.localhost/";
+fn notification_icon(proxy: Proxy) -> Option<tray_icon::TrayIcon> {
+    use tray_icon::{
+        menu::{Menu, MenuEvent, MenuItem},
+        MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent,
+    };
+    let menu = Menu::new();
+    let open = MenuItem::with_id("restore", "Open Pulse", true, None);
+    let quit = MenuItem::with_id("quit", "Quit Pulse", true, None);
+    menu.append_items(&[&open, &quit]).ok()?;
+    let icon = tray_icon::Icon::from_resource(1, Some((32, 32))).ok()?;
+    let tray = TrayIconBuilder::new()
+        .with_icon(icon)
+        .with_tooltip("Pulse")
+        .with_menu(Box::new(menu))
+        .with_menu_on_left_click(false)
+        .build()
+        .ok()?;
+    let clicks = proxy.clone();
+    MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
+        if event.id == "quit" {
+            send(&proxy, "app:quit")
+        } else if event.id == "restore" {
+            send(&proxy, "app:restore")
+        }
+    }));
+    TrayIconEvent::set_event_handler(Some(move |event: TrayIconEvent| {
+        if matches!(
+            event,
+            TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            }
+        ) {
+            send(&clicks, "app:restore")
+        }
+    }));
+    Some(tray)
+}
 fn main() {
     let events = EventLoopBuilder::<String>::with_user_event().build();
     let logo = tao::window::Icon::from_resource(1, None).ok();
@@ -34,6 +73,8 @@ fn main() {
         .with_window_icon(logo.clone())
         .with_taskbar_icon(logo)
         .with_title("Pulse")
+        .with_decorations(false)
+        .with_undecorated_shadow(true)
         .with_inner_size(LogicalSize::new(1160, 760))
         .with_min_inner_size(LogicalSize::new(430, 200))
         .build(&events)
@@ -86,7 +127,15 @@ fn main() {
             }
             if matches!(
                 s.as_str(),
-                "mini:on" | "mini:off" | "app:quit" | "close:minimize" | "close:exit"
+                "win:drag"
+                    | "win:toggle"
+                    | "win:min"
+                    | "win:close"
+                    | "mini:on"
+                    | "mini:off"
+                    | "app:quit"
+                    | "close:minimize"
+                    | "close:exit"
             ) {
                 send(&p, s)
             } else if let Some(data) = s.strip_prefix("discord:") {
@@ -100,24 +149,45 @@ fn main() {
         .unwrap();
     let mut old = None;
     let mut minimize = false;
+    let mut tray = None;
+    let tray_proxy = events.create_proxy();
     events.run(move |event, _, control| {
         *control = ControlFlow::Wait;
         match event {
             Event::LoopDestroyed => updates.install(),
+
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                if minimize {
+                if minimize && !window.is_minimized() {
                     window.set_minimized(true);
                 } else {
                     *control = ControlFlow::Exit;
                 }
             }
             Event::UserEvent(s) => match s.as_str() {
-                "app:quit" => *control = ControlFlow::Exit,
-                "close:minimize" => minimize = true,
-                "close:exit" => minimize = false,
+                "win:drag" => {
+                    let _ = window.drag_window();
+                }
+                "win:toggle" => window.set_maximized(!window.is_maximized()),
+                "win:min" => window.set_minimized(true),
+                "win:close" if minimize => window.set_minimized(true),
+                "win:close" | "app:quit" => *control = ControlFlow::Exit,
+                "app:restore" => {
+                    window.set_minimized(false);
+                    window.set_focus();
+                }
+                "close:minimize" => {
+                    minimize = true;
+                    if tray.is_none() {
+                        tray = notification_icon(tray_proxy.clone())
+                    }
+                }
+                "close:exit" => {
+                    minimize = false;
+                    tray = None;
+                }
                 "mini:on" => {
                     old = Some(window.inner_size());
                     window.set_maximized(false);

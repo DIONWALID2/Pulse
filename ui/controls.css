@@ -81,3 +81,24 @@ aside:hover::-webkit-scrollbar-thumb { background-color: rgb(225 217 246 / 35%);
   object-position: center;
 }
 .art { background-position: center; }
+body.nativeWindow { --title-height: 34px; padding-top: var(--title-height); }
+.nativeWindow main { height: calc(100dvh - var(--bottom) - var(--title-height)); }
+@media (min-width: 821px) {
+  .nativeWindow aside { height: calc(100dvh - var(--bottom) - var(--title-height) - 6px); margin-top: 6px; }
+  .nativeWindow header { height: 72px; }
+}
+.nativeWindow #stage { padding-top: var(--title-height); }
+.nativeWindow.mini .miniReturn { top: 44px; }
+#windowBar {
+  position: fixed; inset: 0 0 auto; height: var(--title-height); z-index: 50;
+  display: flex; align-items: center; user-select: none; background: transparent;
+}
+#windowBar span { margin-right: auto; padding-left: 24px; font-size: 12px; font-weight: 600; color: #ffffffb8; }
+#windowBar button {
+  width: 46px; height: 100%; display: grid; place-items: center;
+  color: #fffD; border: 0; background: transparent; border-radius: 0;
+  transition: background .15s;
+}
+#windowBar button:hover { background: #ffffff19; transform: none; filter: none; }
+#windowBar button:last-child:hover { background: #c6394e; color: white; }
+#windowBar svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.45; fill: none; }

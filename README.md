@@ -38,7 +38,7 @@ Turn off **Automatically update Pulse on quit** in Settings to opt out. Offline 
 | Spotify import | In Your Library, import a public playlist link or CSV. Pulse matches songs to YouTube. Public embeds may omit tracks and automatic matches can be wrong. Use manual review for more control. |
 | Lyrics | Open Now Playing for synchronized lyrics. Word timing depends on the available source. |
 | Personalization | Choose a theme, adjust the equalizer or set a sleep timer in Settings. |
-| Background playback | The X minimizes Pulse by default. Choose **Settings → Quit Pulse** to exit, or turn off **Minimize when I close Pulse**. |
+| Background playback | The X minimizes Pulse to the taskbar by default. Right-click the Pulse notification icon and select **Quit Pulse**, or close the minimized window from the taskbar. Choose **Settings → Quit Pulse** to exit, or turn off **Minimize when I close Pulse**. |
 
 Spotify import transfers playlist metadata only. Online playback depends on provider availability, region and network conditions. No recordings come with Pulse.
 

@@ -123,6 +123,27 @@ const icon = (n) => '<i data-lucide="' + n + '"></i>';
 const btn = (a, n, t, c = "") =>
   `<button class="${c}" data-action="${a}" title="${t}" aria-label="${t}">${icon(n)}</button>`;
 const offlineMode = localStorage.pulseOffline === "on";
+if (desktop) {
+  document.body.classList.add("nativeWindow");
+  const bar = document.createElement("div");
+  bar.id = "windowBar";
+  bar.innerHTML = '<span>Pulse</span><button title="Minimize" aria-label="Minimize" data-window="min"><svg viewBox="0 0 16 16"><path d="M2 8h12"/></svg></button><button title="Maximize or restore" aria-label="Maximize or restore" data-window="toggle"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/></svg></button><button title="Close" aria-label="Close" data-window="close"><svg viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13"/></svg></button>';
+  document.body.prepend(bar);
+  const windowAction = name => window.pulseBridge.postMessage("win:" + name);
+  bar.onclick = e => {
+    const button = e.target.closest("button");
+    if (button) windowAction(button.dataset.window);
+  };
+  let lastPress;
+  bar.onmousedown = e => {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    e.preventDefault();
+    const double = lastPress && e.timeStamp - lastPress.timeStamp < 450 &&
+      Math.hypot(e.screenX-lastPress.screenX,e.screenY-lastPress.screenY)<5;
+    lastPress = double ? null : e;
+    windowAction(double ? "toggle" : "drag");
+  };
+}
 const offlineSwitch = $("#offlineMode");
 offlineSwitch.setAttribute("aria-checked", String(offlineMode));
 offlineSwitch.title = offlineMode
@@ -622,7 +643,7 @@ function settings() {
       ">Open Now Playing when a track starts</label>" +
       (desktop ? '<label class="pref"><input type="checkbox" id="minimizeOnClose" ' +
         (localStorage.minimizeOnClose !== "no" ? "checked" : "") +
-        '>Minimize when I close Pulse</label><label class="pref"><input type="checkbox" id="autoUpdates" ' +
+        '>Minimize to taskbar when I close Pulse</label><p>When checked, X keeps playback going. Right-click the Pulse tray icon and choose Quit Pulse to exit. Uncheck to quit with X.</p><label class="pref"><input type="checkbox" id="autoUpdates" ' +
         (localStorage.autoUpdates !== "no" ? "checked" : "") +
         '>Automatically update Pulse on quit</label><p id="updateStatus" role="status"></p><button class="plist quitPulse" id="quitPulse">Quit Pulse</button>' : "") +
       "<button class='outline' data-action='eq'>Equalizer</button><button class='plist' data-action='sleep'>Sleep timer</button><button class='plist' data-action='discord'>Discord activity</button><h2>Listening stats</h2><p>" +
