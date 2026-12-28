@@ -107,7 +107,6 @@ import songs from "./songs.json";
 songs[9] = {
   ...songs[9],
   album: "Blonde",
-  cover: songs[2].cover,
   duration: 184,
 };
 const $ = (s) => document.querySelector(s),
@@ -129,8 +128,29 @@ offlineSwitch.setAttribute("aria-checked", String(offlineMode));
 offlineSwitch.title = offlineMode
   ? "Turn off offline mode"
   : "Turn on offline mode";
-const img = (i) =>
-  `<img loading="lazy" src="${offlineMode && songs[i].cover.startsWith("http") ? "assets/local.svg" : songs[i].cover}" alt="">`;
+const cachedArt = new Map();
+const artwork = song => cachedArt.get(song.id) ||
+  (offlineMode || !navigator.onLine ? "assets/local.svg" : song.cover);
+const img = i => `<img loading="lazy" src="${artwork(songs[i])}" alt="">`;
+function playlistArt(list) {
+  const first = list.find(i => songs[i]?.id);
+  return first === undefined ? icon("music") : img(first);
+}
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.src.startsWith("https://i.ytimg.com/"))
+    image.src = "assets/local.svg";
+}, true);
+async function rememberArt(song) {
+  if (!song.id || !song.cover.startsWith("https://i.ytimg.com/")) return;
+  try {
+    const cache = await caches.open("pulse-art-v1");
+    const hit = await cache.match(song.cover);
+    if (offlineMode || !navigator.onLine) {
+      if (hit) cachedArt.set(song.id, URL.createObjectURL(await hit.blob()));
+    } else if (!hit) await cache.add(song.cover);
+  } catch { /* Artwork is optional when storage or YouTube is unavailable. */ }
+}
 const time = (n) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
 const mixes = [
@@ -484,9 +504,7 @@ function paintStage() {
   }
   const song = songs[current];
   const src =
-    offlineMode && song.cover.startsWith("http")
-      ? "assets/local.svg"
-      : song.cover;
+    artwork(song);
   stage.style.setProperty("--cover", 'url("' + src + '")');
   $("#sleeve").src = src;
   $("#playingTitle").textContent = song.title;
@@ -791,7 +809,7 @@ function nav(a, n, t) {
 }
 function sidebar() {
   $("aside").innerHTML =
-    `<strong><button data-action="rail" title="Toggle library">${icon("audio-lines")}</button><span>Pulse</span></strong><nav>${nav("Home", "house", "Discover")}${nav("Search", "search", "Search")}${nav("Library", "library", "Your Library")}</nav><hr><nav>${nav("Liked Songs", "heart", "Liked Songs")}${nav("Recently Played", "history", "Recently Played")}${nav("Offline", "folder", "Offline")}<button data-action="discord" title="Discord activity">${icon("radio")}<span>Discord</span></button><button data-action="listen" title="Listen Along">${icon("users")}<span>Listen Along</span></button></nav><hr><div class="heading">Playlists ${btn("new", "plus", "Create playlist")}</div>${state.lists.map(([name, list], i) => `<button class="plist" data-action="go:p${i}">${list.length ? img(list[0]) : icon("music")}${esc(name)}</button>`).join("")}`;
+    `<strong><button data-action="rail" title="Toggle library">${icon("audio-lines")}</button><span>Pulse</span></strong><nav>${nav("Home", "house", "Discover")}${nav("Search", "search", "Search")}${nav("Library", "library", "Your Library")}</nav><hr><nav>${nav("Liked Songs", "heart", "Liked Songs")}${nav("Recently Played", "history", "Recently Played")}${nav("Offline", "folder", "Offline")}<button data-action="discord" title="Discord activity">${icon("radio")}<span>Discord</span></button><button data-action="listen" title="Listen Along">${icon("users")}<span>Listen Along</span></button></nav><hr><div class="heading">Playlists ${btn("new", "plus", "Create playlist")}</div>${state.lists.map(([name, list], i) => `<button class="plist" data-action="go:p${i}">${playlistArt(list)}${esc(name)}</button>`).join("")}`;
 }
 
 const mixNames = [
@@ -805,9 +823,9 @@ const mixNames = [
 function hero() {
   const i = [0, 1, 3][slide];
   return (
-    '<div class="hero" style="--photo:url(/assets/' +
-    i +
-    '.svg)"><div class="heroCopy"><small>' +
+    '<div class="hero" style="--photo:url(' +
+    artwork(songs[i]) +
+    ')"><div class="heroCopy"><small>' +
     icon("disc-3") +
     " Artist spotlight</small><h1>" +
     songs[i].artist +
@@ -845,9 +863,9 @@ function cards() {
         (m, j) =>
           '<button data-action="go:m' +
           j +
-          '"><div class="art" style="background-image:url(/assets/a' +
-          m[0] +
-          '.svg)"><small>0' +
+          '"><div class="art" style="background-image:url(' +
+          artwork(songs[m[0]]) +
+          ')"><small>0' +
           (j + 1) +
           "</small>" +
           icon("audio-lines") +
@@ -974,7 +992,7 @@ function render() {
       state.lists
         .map(
           ([n, l], j) =>
-            `<button class="plist" data-action="go:p${j}">${icon("list-music")}${esc(n)} · ${l.length}</button>`,
+            `<button class="plist" data-action="go:p${j}">${playlistArt(l)}${esc(n)} · ${l.length}</button>`,
         )
         .join("") +
       '<div class="actions collection"><button class="outline" data-action="new">Create playlist</button><button class="outline" data-action="transfer">Import Spotify playlist</button></div><h2>Following</h2>' +
@@ -1272,7 +1290,7 @@ function downloadButton(i) {
 function transport() {
   document.body.style.setProperty(
     "--miniArt",
-    "url(" + songs[current].cover + ")",
+    "url(" + artwork(songs[current]) + ")",
   );
   let s = songs[current];
   $("footer").innerHTML =
@@ -1756,6 +1774,7 @@ async function download(i, batch = false, localFile = null) {
     await saveAudio(audioKey(song), file);
     if (song.id) state.copies[song.id] = true;
     song.offline = true;
+    rememberArt(song);
     save();
     render();
     transport();
@@ -2157,6 +2176,9 @@ document.body.classList.toggle("web", !desktop);
 if (offlineMode) $('[data-action="lookup"]').hidden = true;
 render();
 transport();
+Promise.all(songs.filter((song, i) => i < 16 || song.offline).map(rememberArt)).then(() => {
+  if (cachedArt.size) { render(); transport(); }
+});
 discord.update();
 setInterval(tick, 200);
 // Keep the lyric animation idle outside the visible player.

@@ -3,7 +3,7 @@
     "title": "Starboy",
     "artist": "The Weeknd",
     "id": "34Na4j8AVgA",
-    "cover": "assets/0.svg",
+    "cover": "https://i.ytimg.com/vi/34Na4j8AVgA/maxresdefault.jpg",
     "duration": 230,
     "album": "Starboy (Deluxe)"
   },
@@ -11,7 +11,7 @@
     "title": "Birds of a Feather",
     "artist": "Billie Eilish",
     "id": "V9PVRfjEBTI",
-    "cover": "assets/1.svg",
+    "cover": "https://i.ytimg.com/vi/V9PVRfjEBTI/maxresdefault.jpg",
     "duration": 210,
     "album": "HIT ME HARD AND SOFT"
   },
@@ -19,7 +19,7 @@
     "title": "Nights",
     "artist": "Frank Ocean",
     "id": "r4l9bFqgMaQ",
-    "cover": "assets/2.svg",
+    "cover": "https://i.ytimg.com/vi/r4l9bFqgMaQ/maxresdefault.jpg",
     "duration": 307,
     "album": "Blonde"
   },
@@ -27,7 +27,7 @@
     "title": "Snooze",
     "artist": "SZA",
     "id": "LDY_XyxBu8A",
-    "cover": "assets/3.svg",
+    "cover": "https://i.ytimg.com/vi/LDY_XyxBu8A/maxresdefault.jpg",
     "duration": 201,
     "album": "SOS"
   },
@@ -35,7 +35,7 @@
     "title": "One More Time",
     "artist": "Daft Punk",
     "id": "FGBhQbmPwH8",
-    "cover": "assets/4.svg",
+    "cover": "https://i.ytimg.com/vi/FGBhQbmPwH8/maxresdefault.jpg",
     "duration": 320,
     "album": "Discovery"
   },
@@ -43,7 +43,7 @@
     "title": "Sunset Lover",
     "artist": "Petit Biscuit",
     "id": "4fQeaM62mOY",
-    "cover": "assets/5.svg",
+    "cover": "https://i.ytimg.com/vi/4fQeaM62mOY/maxresdefault.jpg",
     "duration": 237,
     "album": "Petit Biscuit"
   },
@@ -51,7 +51,7 @@
     "title": "Blinding Lights",
     "artist": "The Weeknd",
     "id": "4NRXx6U8ABQ",
-    "cover": "assets/6.svg",
+    "cover": "https://i.ytimg.com/vi/4NRXx6U8ABQ/maxresdefault.jpg",
     "duration": 200,
     "album": "After Hours"
   },
@@ -59,7 +59,7 @@
     "title": "Do I Wanna Know?",
     "artist": "Arctic Monkeys",
     "id": "bpOSxM0rNPM",
-    "cover": "assets/7.svg",
+    "cover": "https://i.ytimg.com/vi/bpOSxM0rNPM/mqdefault.jpg",
     "duration": 272,
     "album": "AM"
   },
@@ -67,7 +67,7 @@
     "title": "Levitating",
     "artist": "Dua Lipa",
     "id": "TUVcZfQe-Kw",
-    "cover": "assets/8.svg",
+    "cover": "https://i.ytimg.com/vi/TUVcZfQe-Kw/mqdefault.jpg",
     "duration": 203,
     "album": "Future Nostalgia"
   },
@@ -75,7 +75,7 @@
     "title": "Pink + White",
     "artist": "Frank Ocean",
     "id": "uzS3WG6__G4",
-    "cover": "assets/9.svg",
+    "cover": "https://i.ytimg.com/vi/uzS3WG6__G4/maxresdefault.jpg",
     "duration": 180,
     "album": "ZZang KARAOKE 2024 POP Vol.206"
   },
@@ -83,7 +83,7 @@
     "title": "HUMBLE.",
     "artist": "Kendrick Lamar",
     "id": "tvTRZJ-4EyI",
-    "cover": "assets/10.svg",
+    "cover": "https://i.ytimg.com/vi/tvTRZJ-4EyI/maxresdefault.jpg",
     "duration": 177,
     "album": "DAMN."
   },
@@ -91,7 +91,7 @@
     "title": "Midnight City",
     "artist": "M83",
     "id": "dX3k_QDnzHE",
-    "cover": "assets/11.svg",
+    "cover": "https://i.ytimg.com/vi/dX3k_QDnzHE/mqdefault.jpg",
     "duration": 244,
     "album": "Midnight City (Remix EP)"
   },
@@ -99,7 +99,7 @@
     "title": "As It Was",
     "artist": "Harry Styles",
     "id": "H5v3kku4y6Q",
-    "cover": "assets/12.svg",
+    "cover": "https://i.ytimg.com/vi/H5v3kku4y6Q/maxresdefault.jpg",
     "duration": 167,
     "album": "As It Was"
   },
@@ -107,7 +107,7 @@
     "title": "Good Days",
     "artist": "SZA",
     "id": "0BdlKkvjEgA",
-    "cover": "assets/13.svg",
+    "cover": "https://i.ytimg.com/vi/0BdlKkvjEgA/maxresdefault.jpg",
     "duration": 279,
     "album": "Good Days"
   },
@@ -115,16 +115,16 @@
     "title": "The Less I Know The Better",
     "artist": "Tame Impala",
     "id": "sBzrzS1Ag_g",
-    "cover": "assets/14.svg",
+    "cover": "https://i.ytimg.com/vi/sBzrzS1Ag_g/maxresdefault.jpg",
     "duration": 217,
     "album": "Currents"
   },
   {
     "title": "Die For You",
     "artist": "The Weeknd",
-    "id": "uPD0QOGtmMI",
-    "cover": "assets/15.svg",
-    "duration": 260,
+    "id": "2AH5l-vrY9Q",
+    "cover": "https://i.ytimg.com/vi/2AH5l-vrY9Q/maxresdefault.jpg",
+    "duration": 261,
     "album": "The Highlights"
   }
 ]

@@ -51,7 +51,7 @@ For Discord, open the desktop client and enable **Discord activity** in Pulse. A
 ## Privacy
 
 - The library, preferences and offline audio live in the local WebView2 profile under `%LOCALAPPDATA%\PulseRust\WebView`. Treat this folder as private. Back it up before clearing app data.
-- Online searches and playback contact YouTube. Playlist import can contact Spotify. Lyrics requests can send track metadata to LyricsPlus and LRCLIB.
+- Online searches, artwork and playback contact YouTube. Pulse caches featured and saved track thumbnails locally for offline use. Playlist import can contact Spotify. Lyrics requests can send track metadata to LyricsPlus and LRCLIB.
 - Discord sharing starts off. The application ID is public. Listeners never need a bot token or client secret.
 - Listen Along sends encrypted playback updates through the public EMQX relay. The relay can see connection IPs. Listeners do not connect directly to one another. Anyone with an invitation may gain access. End the room to invalidate its code.
 - To update, quit Pulse, run the latest installer. The local profile is separate from the program files.

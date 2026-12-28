@@ -75,3 +75,9 @@ dialog .quitPulse:hover { color: var(--green); }
 }
 aside::-webkit-scrollbar-thumb { background-color: rgb(225 217 246 / 15%); }
 aside:hover::-webkit-scrollbar-thumb { background-color: rgb(225 217 246 / 35%); }
+.vinyl img, .plist img, #sleeve {
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center;
+}
+.art { background-position: center; }
