@@ -71,6 +71,11 @@ fn hide_to_tray(window: &tao::window::Window) {
     window.set_visible(false);
 }
 fn main() {
+    // Set this only for Pulse, before creating any worker threads.
+    let runtime = root().join("WebViewRuntime");
+    if runtime.join("msedgewebview2.exe").is_file() {
+        std::env::set_var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", runtime);
+    }
     let events = EventLoopBuilder::<String>::with_user_event().build();
     let logo = tao::window::Icon::from_resource(1, None).ok();
     let window = WindowBuilder::new()

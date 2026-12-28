@@ -1,6 +1,6 @@
 [package]
 name="pulse-rust"
-version="0.1.7"
+version="0.1.8"
 edition="2021"
 [dependencies]
 tray-icon = { version = "0.21", default-features = false }

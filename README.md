@@ -8,6 +8,12 @@
 
 ![Pulse on Windows showing the library, mixes, offline switch and player controls](docs/player.png)
 
+## Windows without WebView2
+
+[Download Pulse Standalone for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Standalone.exe) if you cannot install WebView2 or need to run setup offline. Run this file once. It installs a private copy of the Microsoft rendering engine alongside Pulse. No separate WebView2 installation or administrator account is required. Allow about 1 GB on disk. Streaming and search still need internet access.
+
+Automatic Pulse updates preserve the private runtime. Install a newer standalone package to refresh the bundled engine. Prefer regular Setup when possible for Microsoft's automatic runtime security updates.
+
 ## Get started
 
 1. [Download Pulse Setup for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe).
@@ -78,3 +84,7 @@ The build creates **preview/Pulse.exe** with its UI and a checksum-verified yt-d
 [Report a bug](https://github.com/DIONWALID2/Pulse/issues/new) with your Windows version, Pulse version and steps to reproduce. Remove private links, room codes, profile paths and personal data first. See [security reporting](SECURITY.md) and [third-party notices](THIRD_PARTY.md).
 
 Pulse is an independent project by [DIONWALID2](https://github.com/DIONWALID2). It is unaffiliated with YouTube, Spotify and Discord.
+
+### Building the standalone installer
+
+Run `build.ps1`, then `package.ps1`, then `standalone.ps1` with Inno Setup on PATH. The last script verifies the pinned Microsoft CAB and executable signature before packaging. Update the pinned runtime on each security release. Distribute the standalone installer and its SHA-256 file alongside the standard release assets.
