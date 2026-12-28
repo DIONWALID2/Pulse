@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs><linearGradient id="g" x2=".5" y2="1"><stop stop-color="hsl(146,55%,18%)"/><stop offset="1" stop-color="hsl(196,85%,74%)"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#g)"/>
+<circle cx="234" cy="144" r="62" fill="#ffdcaa"/>
+<path fill="hsl(146,50%,39%)" stroke="white" stroke-opacity=".14" d="M-5 180 Q161.83676841431134 34.22384797981434 205 184.1926581726429 T420 147 V420 H-5Z"/>
+<path fill="hsl(146,50%,37%)" stroke="white" stroke-opacity=".14" d="M-5 195 Q152.7646763437631 53.22384797981434 205 187.59131886386305 T420 166 V420 H-5Z"/>
+<path fill="hsl(146,50%,35%)" stroke="white" stroke-opacity=".14" d="M-5 210 Q140.79168624960357 72.22384797981434 205 192.94281922265333 T420 185 V420 H-5Z"/>
+<path fill="hsl(146,50%,33%)" stroke="white" stroke-opacity=".14" d="M-5 225 Q126.39512346393178 91.22384797981434 205 200.78488106837682 T420 204 V420 H-5Z"/>
+<path fill="hsl(146,50%,31%)" stroke="white" stroke-opacity=".14" d="M-5 240 Q110.14893351403146 110.22384797981434 205 211.50037516997773 T420 223 V420 H-5Z"/>
+<path fill="hsl(146,50%,29%)" stroke="white" stroke-opacity=".14" d="M-5 255 Q92.70080072538805 129.22384797981434 205 225.2935161959727 T420 242 V420 H-5Z"/>
+<path fill="hsl(146,50%,27%)" stroke="white" stroke-opacity=".14" d="M-5 270 Q74.7463270915178 148.22384797981434 205 242.1771656354602 T420 261 V420 H-5Z"/>
+<path fill="hsl(146,50%,25%)" stroke="white" stroke-opacity=".14" d="M-5 285 Q57.00130081758519 167.22384797981434 205 261.97203213302197 T420 280 V420 H-5Z"/>
+<path fill="hsl(146,50%,23%)" stroke="white" stroke-opacity=".14" d="M-5 300 Q40.17316010346328 186.22384797981434 205 284.3178189568194 T420 299 V420 H-5Z"/>
+<path fill="hsl(146,50%,21%)" stroke="white" stroke-opacity=".14" d="M-5 315 Q24.932789815155296 205.22384797981434 205 308.6956255043104 T420 318 V420 H-5Z"/>
+<path fill="hsl(146,50%,19%)" stroke="white" stroke-opacity=".14" d="M-5 330 Q11.887775422286467 224.22384797981434 205 334.460210028461 T420 337 V420 H-5Z"/>
+<path fill="hsl(146,50%,17%)" stroke="white" stroke-opacity=".14" d="M-5 345 Q1.5581804827770611 243.22384797981434 205 360.88010764439883 T420 356 V420 H-5Z"/>
+<path fill="hsl(146,50%,15%)" stroke="white" stroke-opacity=".14" d="M-5 360 Q-5.644186650056454 262.2238479798143 205 387.18310927316134 T420 375 V420 H-5Z"/>
+<path fill="hsl(146,50%,13%)" stroke="white" stroke-opacity=".14" d="M-5 375 Q-9.432190327011796 281.2238479798143 205 412.60427386209204 T420 394 V420 H-5Z"/>
+<path fill="hsl(146,50%,11%)" stroke="white" stroke-opacity=".14" d="M-5 390 Q-9.654814795225661 300.2238479798143 205 436.433488714563 T420 413 V420 H-5Z"/>
+</svg>

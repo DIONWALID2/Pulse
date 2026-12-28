@@ -1,0 +1,77 @@
+﻿/* Shared scrolling surfaces, including the library, queue and modal lists. */
+:root { color-scheme: dark; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(225 217 246 / 28%);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 20px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(242 236 255 / 55%);
+  border-width: 2px;
+}
+::-webkit-scrollbar-thumb:active { background-color: var(--green); }
+::-webkit-scrollbar-button { display: none; }
+main, dialog, #upNext, .verses { scrollbar-gutter: stable; }
+dialog { overscroll-behavior: contain; }
+button:focus-visible, input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+footer .right .downloadMain, footer .now .downloadMain, button.downloadAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+button.downloadAction {
+  width: 42px;
+  height: 42px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+button.downloadAction svg, footer button.downloadMain svg { width: 19px; height: 19px; }
+footer button.downloadMain.saved, .row [data-action^="removeOffline:"] { color: var(--green); }
+footer .right button.downloadMain:hover, footer .now button.downloadMain:hover,
+button.downloadAction:hover, .row button[data-action^="download:"]:hover {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+  transform: none;
+  filter: none;
+}
+.row button[data-action^="download:"], .row button[data-action^="removeOffline:"] {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+button[aria-busy=true] { cursor: progress; }
+button[aria-busy=true] svg { animation: pulseSpin 1s linear infinite; }
+@keyframes pulseSpin { to { transform: rotate(360deg); } }
+dialog .pref { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+dialog .pref input { width: 16px; height: 16px; margin: 0; }
+dialog .quitPulse { color: var(--muted); margin-bottom: 12px; }
+dialog .quitPulse:hover { color: var(--green); }
+@media (prefers-reduced-motion: reduce) {
+  button[aria-busy=true] svg { animation: none; }
+}
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; scrollbar-width: auto; }
+  ::-webkit-scrollbar-thumb { background-color: ButtonText; }
+}
+@media (max-width: 820px) {
+  header > button.avatar { display: inline-flex; flex: none; }
+  header label input { text-overflow: ellipsis; }
+  .cards::-webkit-scrollbar { height: 8px; }
+}
+aside::-webkit-scrollbar-thumb { background-color: rgb(225 217 246 / 15%); }
+aside:hover::-webkit-scrollbar-thumb { background-color: rgb(225 217 246 / 35%); }

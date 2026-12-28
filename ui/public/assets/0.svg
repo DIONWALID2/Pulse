@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs><linearGradient id="g" x2=".5" y2="1"><stop stop-color="hsl(0,55%,18%)"/><stop offset="1" stop-color="hsl(50,85%,74%)"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#g)"/>
+<circle cx="100" cy="110" r="42" fill="#ffdcaa"/>
+<path fill="hsl(0,50%,39%)" stroke="white" stroke-opacity=".14" d="M-5 180 Q80 190 205 255 T420 147 V420 H-5Z"/>
+<path fill="hsl(0,50%,37%)" stroke="white" stroke-opacity=".14" d="M-5 195 Q97.88023977155551 209 205 267.44562108553225 T420 166 V420 H-5Z"/>
+<path fill="hsl(0,50%,35%)" stroke="white" stroke-opacity=".14" d="M-5 210 Q115.04765080777855 228 205 276.87912809451865 T420 185 V420 H-5Z"/>
+<path fill="hsl(0,50%,33%)" stroke="white" stroke-opacity=".14" d="M-5 225 Q130.81782260555318 247 205 283.58444344369104 T420 204 V420 H-5Z"/>
+<path fill="hsl(0,50%,31%)" stroke="white" stroke-opacity=".14" d="M-5 240 Q144.56204818095705 266 205 288.015115293407 T420 223 V420 H-5Z"/>
+<path fill="hsl(0,50%,29%)" stroke="white" stroke-opacity=".14" d="M-5 255 Q155.7323886327107 285 205 290.7661181197634 T420 242 V420 H-5Z"/>
+<path fill="hsl(0,50%,27%)" stroke="white" stroke-opacity=".14" d="M-5 270 Q163.88351773705037 304 205 292.53686008338514 T420 261 V420 H-5Z"/>
+<path fill="hsl(0,50%,25%)" stroke="white" stroke-opacity=".14" d="M-5 285 Q168.6904756989614 323 205 294.0876972175254 T420 280 V420 H-5Z"/>
+<path fill="hsl(0,50%,23%)" stroke="white" stroke-opacity=".14" d="M-5 300 Q169.96162427373548 342 205 296.1926581726429 T420 299 V420 H-5Z"/>
+<path fill="hsl(0,50%,21%)" stroke="white" stroke-opacity=".14" d="M-5 315 Q167.64628677903755 361 205 299.591318863863 T420 318 V420 H-5Z"/>
+<path fill="hsl(0,50%,19%)" stroke="white" stroke-opacity=".14" d="M-5 330 Q161.83676841431134 380 205 304.9428192226533 T420 337 V420 H-5Z"/>
+<path fill="hsl(0,50%,17%)" stroke="white" stroke-opacity=".14" d="M-5 345 Q152.7646763437631 399 205 312.7848810683768 T420 356 V420 H-5Z"/>
+<path fill="hsl(0,50%,15%)" stroke="white" stroke-opacity=".14" d="M-5 360 Q140.79168624960357 418 205 323.5003751699777 T420 375 V420 H-5Z"/>
+<path fill="hsl(0,50%,13%)" stroke="white" stroke-opacity=".14" d="M-5 375 Q126.39512346393178 437 205 337.2935161959727 T420 394 V420 H-5Z"/>
+<path fill="hsl(0,50%,11%)" stroke="white" stroke-opacity=".14" d="M-5 390 Q110.14893351403146 456 205 354.1771656354602 T420 413 V420 H-5Z"/>
+</svg>

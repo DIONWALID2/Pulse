@@ -1,0 +1,130 @@
+[
+  {
+    "title": "Starboy",
+    "artist": "The Weeknd",
+    "id": "34Na4j8AVgA",
+    "cover": "assets/0.svg",
+    "duration": 230,
+    "album": "Starboy (Deluxe)"
+  },
+  {
+    "title": "Birds of a Feather",
+    "artist": "Billie Eilish",
+    "id": "V9PVRfjEBTI",
+    "cover": "assets/1.svg",
+    "duration": 210,
+    "album": "HIT ME HARD AND SOFT"
+  },
+  {
+    "title": "Nights",
+    "artist": "Frank Ocean",
+    "id": "r4l9bFqgMaQ",
+    "cover": "assets/2.svg",
+    "duration": 307,
+    "album": "Blonde"
+  },
+  {
+    "title": "Snooze",
+    "artist": "SZA",
+    "id": "LDY_XyxBu8A",
+    "cover": "assets/3.svg",
+    "duration": 201,
+    "album": "SOS"
+  },
+  {
+    "title": "One More Time",
+    "artist": "Daft Punk",
+    "id": "FGBhQbmPwH8",
+    "cover": "assets/4.svg",
+    "duration": 320,
+    "album": "Discovery"
+  },
+  {
+    "title": "Sunset Lover",
+    "artist": "Petit Biscuit",
+    "id": "4fQeaM62mOY",
+    "cover": "assets/5.svg",
+    "duration": 237,
+    "album": "Petit Biscuit"
+  },
+  {
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "id": "4NRXx6U8ABQ",
+    "cover": "assets/6.svg",
+    "duration": 200,
+    "album": "After Hours"
+  },
+  {
+    "title": "Do I Wanna Know?",
+    "artist": "Arctic Monkeys",
+    "id": "bpOSxM0rNPM",
+    "cover": "assets/7.svg",
+    "duration": 272,
+    "album": "AM"
+  },
+  {
+    "title": "Levitating",
+    "artist": "Dua Lipa",
+    "id": "TUVcZfQe-Kw",
+    "cover": "assets/8.svg",
+    "duration": 203,
+    "album": "Future Nostalgia"
+  },
+  {
+    "title": "Pink + White",
+    "artist": "Frank Ocean",
+    "id": "uzS3WG6__G4",
+    "cover": "assets/9.svg",
+    "duration": 180,
+    "album": "ZZang KARAOKE 2024 POP Vol.206"
+  },
+  {
+    "title": "HUMBLE.",
+    "artist": "Kendrick Lamar",
+    "id": "tvTRZJ-4EyI",
+    "cover": "assets/10.svg",
+    "duration": 177,
+    "album": "DAMN."
+  },
+  {
+    "title": "Midnight City",
+    "artist": "M83",
+    "id": "dX3k_QDnzHE",
+    "cover": "assets/11.svg",
+    "duration": 244,
+    "album": "Midnight City (Remix EP)"
+  },
+  {
+    "title": "As It Was",
+    "artist": "Harry Styles",
+    "id": "H5v3kku4y6Q",
+    "cover": "assets/12.svg",
+    "duration": 167,
+    "album": "As It Was"
+  },
+  {
+    "title": "Good Days",
+    "artist": "SZA",
+    "id": "0BdlKkvjEgA",
+    "cover": "assets/13.svg",
+    "duration": 279,
+    "album": "Good Days"
+  },
+  {
+    "title": "The Less I Know The Better",
+    "artist": "Tame Impala",
+    "id": "sBzrzS1Ag_g",
+    "cover": "assets/14.svg",
+    "duration": 217,
+    "album": "Currents"
+  },
+  {
+    "title": "Die For You",
+    "artist": "The Weeknd",
+    "id": "uPD0QOGtmMI",
+    "cover": "assets/15.svg",
+    "duration": 260,
+    "album": "The Highlights"
+  }
+]

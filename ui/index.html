@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      if (location.origin === "https://pulse.localhost" && window.chrome?.webview) {
+        const bridge = new EventTarget();
+        bridge.postMessage = value => window.chrome.webview.postMessage(value);
+        window.pulseBridge = bridge;
+        window.pulseReceive = data => bridge.dispatchEvent(new MessageEvent("message", { data }));
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      if (location.hostname === "127.0.0.1" && !localStorage.pulse)
+        location.replace(
+          "http://localhost:" + location.port + location.pathname,
+        );
+    </script>
+    <script>
+      if (localStorage.pulseOffline === "on") {
+        const policy = document.createElement("meta");
+        policy.httpEquiv = "Content-Security-Policy";
+        policy.content =
+          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; media-src blob:; frame-src 'none'; object-src 'none'";
+        document.head.append(policy);
+      }
+    </script>
+    <title>Pulse</title>
+  </head>
+  <body>
+    <aside></aside>
+    <main>
+      <header>
+        <button id="back" title="Back">
+          <i data-lucide="chevron-left"></i></button
+        ><button id="forward" title="Forward">
+          <i data-lucide="chevron-right"></i></button
+        ><label
+          ><i data-lucide="search"></i
+          ><input
+            id="search"
+            type="search"
+            placeholder="Search or paste a music link"
+            aria-label="Search songs or paste a YouTube link" /></label
+        ><button
+          id="offlineMode"
+          role="switch"
+          aria-label="Offline mode"
+          data-action="toggleOffline"
+        >
+          Offline mode <span></span></button
+        ><button data-action="import" title="Import local music">
+          <i data-lucide="upload"></i></button
+        ><button data-action="mini" title="Mini player">
+          <i data-lucide="picture-in-picture-2"></i></button
+        ><button
+          class="avatar"
+          data-action="profile"
+          title="Settings"
+        >
+          <i data-lucide="settings"></i>
+        </button>
+      </header>
+      <article></article>
+    </main>
+    <section id="stage" hidden aria-label="Now Playing">
+      <div class="stageTop">
+        <button data-action="shrink" title="Back to browsing">
+          <i data-lucide="chevron-down"></i> Browse</button
+        ><button data-action="listen" title="Listen Along">
+          <i data-lucide="users"></i>Listen Along</button
+        ><button data-action="profile" title="Settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+      <div class="spread">
+        <div class="record">
+          <div class="visual"><img id="sleeve" alt="Current cover" /></div>
+          <div class="recordTitle">
+            <div>
+              <h2 id="playingTitle"></h2>
+              <span id="playingArtist"></span>
+            </div>
+            <div id="stageLike"></div>
+          </div>
+          <div class="tools">
+            <button
+              id="speed"
+              data-action="speed"
+              title="Change playback speed"
+            >
+              1×</button
+            ><button data-action="sleep">Sleep timer</button
+            ><button
+              id="loop"
+              data-action="loop"
+              title="Set start and end of a loop"
+            >
+              A–B loop</button
+            ><button data-action="mini" title="Mini player">
+              <i data-lucide="picture-in-picture-2"></i> Mini player
+            </button>
+          </div>
+        </div>
+        <div class="reader">
+          <div id="stageTabs">
+            <button data-action="tab:lyrics">
+              <i data-lucide="mic-2"></i> Lyrics</button
+            ><button
+              data-action="tab:split"
+              title="Show lyrics and queue together"
+            >
+              Both</button
+            ><button data-action="tab:queue">
+              <i data-lucide="list-music"></i> Up next
+            </button>
+          </div>
+          <div id="lyrics">
+            <div class="verses"></div>
+            <div class="lyricBar">
+              <small class="source"></small>
+              <button id="findWord" title="Find in lyrics">Find text</button>
+              <div class="sync" hidden>
+                <button data-shift="-0.5" title="Delay lyrics">−</button
+                ><output>0 s</output
+                ><button data-shift="0.5" title="Advance lyrics">+</button>
+              </div>
+              <button data-action="lookup">Find lyrics</button
+              ><label
+                >Import<input type="file" hidden accept=".lrc,.txt"
+              /></label>
+            </div>
+          </div>
+          <div id="upNext" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="video" hidden>
+      <button data-action="stop" title="Close player">✕</button>
+      <div id="yt"></div>
+      <a target="_blank" rel="noopener">Open on YouTube ↗</a>
+    </section>
+    <output id="notice" hidden role="status"></output>
+    <div id="miniText" dir="auto"></div>
+    <footer></footer>
+    <button class="miniReturn" data-action="mini" title="Restore full window">
+      <i data-lucide="maximize-2"></i>
+    </button>
+    <dialog></dialog>
+    <input type="file" hidden multiple accept="audio/*" id="files" />
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

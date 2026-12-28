@@ -1,0 +1,68 @@
+﻿<div align="center">
+  <img src="docs/pulse.png" width="94" alt="Pulse waveform logo">
+  <h1>Pulse</h1>
+  <p>Search YouTube, play local music and listen with friends on Windows.</p>
+  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip"><img alt="Download Pulse for Windows x64" src="https://img.shields.io/badge/Download_for_Windows-x64-ffbe99?style=for-the-badge&amp;labelColor=302445"></a></p>
+  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest">Release notes and SHA-256</a> · <a href="#listen-with-friends">Listen Along</a> · <a href="#privacy">Privacy</a> · <a href="#build-from-source">Build from source</a></p>
+</div>
+
+![Pulse on Windows showing the library, mixes, offline switch and player controls](docs/player.png)
+
+## Get started
+
+1. [Download the Windows x64 ZIP](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip) and choose **Extract All**.
+2. Open the extracted folder and launch **Pulse.exe**. Keep the **app** folder and **yt-dlp.exe** beside it. No developer account or API key is required.
+3. Search by song or artist, paste a YouTube link, or use the upload button to import local audio. Double-click a playlist in Your Library to play it.
+
+Requires 64-bit Windows 10 or 11 and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable executable is unsigned. If Windows warns about an unknown publisher, check the source and compare the ZIP checksum with the [release](https://github.com/DIONWALID2/Pulse/releases/latest) before deciding whether to run it.
+
+```powershell
+Get-FileHash .\Pulse-Windows-x64.zip -Algorithm SHA256
+```
+
+## Inside Pulse
+
+| Feature | How it works |
+| --- | --- |
+| Audio playback | Stream audio with cover art, control the queue, shuffle, repeat and use the compact player. |
+| Library | Save likes, organize playlists and revisit recently played songs. |
+| Offline listening | Use the download arrow on a song or collection. Turn on Offline mode to test saved music. Only save content you have permission to download. |
+| Spotify import | In Your Library, import a public playlist link or CSV. Pulse matches songs to YouTube. Public embeds may omit tracks and automatic matches can be wrong. Use manual review for more control. |
+| Lyrics | Open Now Playing for synchronized lyrics. Word timing depends on the available source. |
+| Personalization | Choose a theme, adjust the equalizer or set a sleep timer in Settings. |
+| Background playback | The X minimizes Pulse by default. Choose **Settings → Quit Pulse** to exit, or turn off **Minimize when I close Pulse**. |
+
+Spotify import transfers playlist metadata only. Online playback depends on provider availability, region and network conditions. No recordings come with Pulse.
+
+## Listen with friends
+
+Open **Listen Along**, start a room and send its code privately. Guests enter the code in their own copy of Pulse. The host controls playback and each device streams its own audio.
+
+For Discord, open the desktop client and enable **Discord activity** in Pulse. Artwork is optional. Hosts can turn on **Allow joining from Discord** for the current room while a YouTube song plays. Guests should have Pulse open, enable activity and confirm the join prompt. Discord joining is experimental and has not been verified between two live accounts. Use the room code if Join is missing.
+
+## Privacy
+
+- The library, preferences and offline audio live in the local WebView2 profile under `%LOCALAPPDATA%\PulseRust\WebView`. Treat this folder as private. Back it up before clearing app data.
+- Online searches and playback contact YouTube. Playlist import can contact Spotify. Lyrics requests can send track metadata to LyricsPlus and LRCLIB.
+- Discord sharing starts off. The application ID is public. Listeners never need a bot token or client secret.
+- Listen Along sends encrypted playback updates through the public EMQX relay. The relay can see connection IPs. Listeners do not connect directly to one another. Anyone with an invitation may gain access. End the room to invalidate its code.
+- To update, quit Pulse, extract the new version into a fresh folder and launch it. The local profile is separate from the program files.
+
+## Build from source
+
+Install Node.js 22, Rust stable for Windows MSVC, Visual Studio C++ Build Tools, the Windows SDK and WebView2. Run these commands in PowerShell from the project root.
+
+```powershell
+.\build.ps1
+cargo test --release --locked
+node test-discord.mjs
+.\test-window.ps1
+```
+
+The build creates **preview/Pulse.exe** with its UI and a checksum-verified yt-dlp helper. The window test opens temporary instances using an isolated profile. Rust handles the native window, media helper and Discord IPC. The UI uses JavaScript, Vite and WebView2 through Wry and Tao.
+
+## Support
+
+[Report a bug](https://github.com/DIONWALID2/Pulse/issues/new) with your Windows version, Pulse version and steps to reproduce. Remove private links, room codes, profile paths and personal data first. See [security reporting](SECURITY.md) and [third-party notices](THIRD_PARTY.md).
+
+Pulse is an independent project by [DIONWALID2](https://github.com/DIONWALID2). It is unaffiliated with YouTube, Spotify and Discord.

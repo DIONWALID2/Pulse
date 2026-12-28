@@ -1,0 +1,245 @@
+﻿.verses .singing span,
+.verses .singing span.sung {
+  color: transparent;
+  background: linear-gradient(
+    to right,
+    #fff var(--word, 0%),
+    #ffffff68 var(--word, 0%)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  transition: filter 0.15s;
+}
+.verses .singing:dir(rtl) span {
+  background-image: linear-gradient(
+    to left,
+    #fff var(--word, 0%),
+    #ffffff68 var(--word, 0%)
+  );
+}
+.verses .singing span.vocal {
+  filter: drop-shadow(0 0 9px #ffffff88);
+}
+.verses button:not(.singing) {
+  color: #ffffff59;
+}
+.verses button:hover {
+  color: #fffc;
+}
+.verses .singing {
+  transform: scale(1.018);
+  transform-origin: left center;
+}
+.verses {
+  padding-inline: 6px;
+}
+.verses button {
+  transition:
+    transform 0.28s ease,
+    color 0.25s;
+}
+.lyricBar .source {
+  max-width: 100%;
+  font-size: 11px;
+}
+.roomActive [data-action="listen"],
+.roomActive [data-action="listen"] span {
+  color: var(--green);
+}
+.roomCode {
+  width: 100%;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--glass);
+  letter-spacing: 1.6px;
+  user-select: text;
+}
+#joinRoom {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+#roomPanel p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 820px) {
+  aside nav button {
+    min-width: 0;
+  }
+  aside nav button svg {
+    width: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verses .singing {
+    transform: none;
+  }
+}
+#lyrics .wordQuery {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #09091655;
+  flex-basis: 100%;
+}
+.verses .matched {
+  background: #ffbc7944;
+  border-radius: 8px;
+}
+@media (min-width: 1050px) {
+  #stage.split .spread {
+    grid-template-columns: 30vw minmax(0, 1fr);
+    gap: 4vw;
+  }
+  #stage.split .record {
+    width: min(30vw, 53vh);
+  }
+  .split .reader {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 22px;
+  }
+  .split #stageTabs {
+    grid-column: 1/-1;
+  }
+  .split #upNext {
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+  }
+  .split .verses button,
+  .split .verses p {
+    font-size: clamp(20px, 1.9vw, 35px);
+  }
+  .split .queueItem {
+    gap: 6px;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .split .queueItem img {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 1049px) {
+  [data-action="tab:split"] {
+    display: none;
+  }
+}
+@media (max-height: 690px) and (max-width: 820px) {
+  .lyricBar .source {
+    display: none;
+  }
+}
+.eqPresets {
+  flex-wrap: wrap;
+  margin: 15px 0;
+  gap: 6px;
+}
+.eqPresets button {
+  font-size: 13px;
+  padding: 8px;
+  height: auto;
+}
+.band {
+  display: grid;
+  grid-template-columns: 60px 1fr 48px;
+  gap: 14px;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.band input {
+  --fill: 50%;
+}
+.band output {
+  text-align: right;
+}
+.resolving .visual:after {
+  content: "Loading audio…";
+  position: absolute;
+  inset: auto 12px 12px;
+  background: #151322e8;
+  padding: 9px 12px;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 13px;
+  color: white;
+}
+.resolving footer .songLabel span {
+  font-size: 0;
+}
+.resolving footer .songLabel span:after {
+  content: "Loading audio…";
+  font-size: 13px;
+  color: var(--green);
+}
+#roomPanel .roomCode {
+  font: 600 14px monospace;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#rpcStatus {
+  color: var(--green);
+  font-weight: 650;
+}
+#rpcForm {
+  margin: 16px 0;
+}
+#rpcForm .green:disabled {
+  opacity: 0.5;
+}
+dialog:has(#rpcForm) ol {
+  padding-left: 23px;
+  line-height: 1.6;
+}
+dialog:has(#rpcForm) p {
+  font-size: 14px;
+}
+.discordLive [data-action="discord"] span {
+  color: var(--green);
+}
+.savedTools {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.savedTools select {
+  color: inherit;
+  background: #30273d;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 10px;
+  font: inherit;
+}
+dialog:has(#transfer) {
+  width: min(650px, 94vw);
+}
+#transfer input:not([hidden]),
+#matches select {
+  background: #171324;
+  color: white;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+#transfer label {
+  cursor: pointer;
+  border: 1px solid var(--line);
+}
+#transfer .actions {
+  flex-wrap: wrap;
+}
+#matches {
+  max-height: 35vh;
+  overflow: auto;
+  margin-top: 18px;
+}
+#matches b {
+  font-size: 14px;
+}
+#transfer p {
+  line-height: 1.45;
+}
