@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows};
 
+include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 mod discord;
 mod media;
 use std::{borrow::Cow, fs, path::PathBuf, sync::mpsc, thread};
@@ -43,27 +44,19 @@ fn main() {
     let (tx, rx) = mpsc::channel();
     let rpc = p.clone();
     thread::spawn(move || discord::run(rx, rpc));
-    let assets = root().join("app");
 
     let view = WebViewBuilder::new_with_web_context(&mut context)
         .with_https_scheme(true)
         .with_custom_protocol("pulse".into(), move |_, req| {
             let name = req.uri().path().trim_start_matches('/');
-            if name.split('/').all(|s| {
-                !s.is_empty()
-                    && s != ".."
-                    && s.bytes()
-                        .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
-            }) {
-                if let Ok(bytes) = fs::read(assets.join(name)) {
-                    return Response::builder()
-                        .header(
-                            "Content-Type",
-                            mime_guess::from_path(name).first_or_octet_stream().as_ref(),
-                        )
-                        .body(Cow::Owned(bytes))
-                        .unwrap();
-                }
+            if let Some(bytes) = asset(name) {
+                return Response::builder()
+                    .header(
+                        "Content-Type",
+                        mime_guess::from_path(name).first_or_octet_stream().as_ref(),
+                    )
+                    .body(Cow::Borrowed(bytes))
+                    .unwrap();
             }
             Response::builder()
                 .status(404)

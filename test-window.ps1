@@ -9,19 +9,14 @@ public class Win {
 }
 "@
 $env:WEBVIEW2_USER_DATA_FOLDER="$env:TEMP\PulseControls-$PID"
-$dir="$pwd\target\ui-check"
-New-Item -ItemType Directory -Force "$dir\app" | Out-Null
+$dir="$pwd\target\ui-check-$PID"
+New-Item -ItemType Directory -Force $dir | Out-Null
 Copy-Item preview/Pulse.exe $dir -Force
-Copy-Item ui/dist/* "$dir\app" -Recurse -Force
-foreach($n in 1..3){
- if($n -gt 1){
- (Get-Content ui/dist/index.html -Raw -Encoding utf8).Replace('</body>','<script type="module" src="/test.js"></script></body>') | Set-Content "$dir\app\index.html" -Encoding utf8
- "document.querySelector('header .avatar').click();const box=document.querySelector('#minimizeOnClose');if($n===2 && box.checked)box.click();else if($n===3 && !box.checked){box.click();document.querySelector('#quitPulse').click()}" | Set-Content "$dir\app\test.js"
- }
+try {
  $p=Start-Process "$dir\Pulse.exe" -PassThru
  Start-Sleep 3
  $p.Refresh()
- if($n -eq 1){
+
  $h=$p.MainWindowHandle
  foreach($w in 1160,480){
  [void][Win]::MoveWindow($h,40,40,$w,760,$true)
@@ -35,8 +30,8 @@ foreach($n in 1..3){
  }
  [void]$p.CloseMainWindow()
  Start-Sleep -Milliseconds 700
- "Minimized: $([Win]::IsIconic($h))"
- }elseif($n -eq 2){[void]$p.CloseMainWindow(); "Close exits: $($p.WaitForExit(1500))"}
- else{"Persisted and quit: $($p.HasExited)"}
- if(!$p.HasExited){Stop-Process -Id $p.Id}
+ if (![Win]::IsIconic($h)) { throw "Pulse did not minimize. Check that embedded UI loaded." }
+ Write-Output 'PASS standalone desktop UI and minimize'
+} finally {
+ if($p -and !$p.HasExited){Stop-Process -Id $p.Id}
 }

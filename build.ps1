@@ -7,8 +7,7 @@ npm.cmd --prefix ui run build
 if ($LASTEXITCODE) { throw "UI build failed" }
 cargo build --release --locked
 if ($LASTEXITCODE) { throw "Rust build failed" }
-New-Item -ItemType Directory -Force preview/app | Out-Null
-Copy-Item ui/dist/* preview/app -Recurse -Force
+New-Item -ItemType Directory -Force preview | Out-Null
 node ui/brand.mjs
 if ($LASTEXITCODE) { throw "Windows resource packaging failed" }
 $version = "2026.12.12"

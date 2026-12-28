@@ -2,7 +2,7 @@
   <img src="docs/pulse.png" width="94" alt="Pulse waveform logo">
   <h1>Pulse</h1>
   <p>Search YouTube, play local music and listen with friends on Windows.</p>
-  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip"><img alt="Download Pulse for Windows x64" src="https://img.shields.io/badge/Download_for_Windows-x64-ffbe99?style=for-the-badge&amp;labelColor=302445"></a></p>
+  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe"><img alt="Download Pulse for Windows x64" src="https://img.shields.io/badge/Download_for_Windows-x64-ffbe99?style=for-the-badge&amp;labelColor=302445"></a></p>
   <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest">Release notes and SHA-256</a> · <a href="#listen-with-friends">Listen Along</a> · <a href="#privacy">Privacy</a> · <a href="#build-from-source">Build from source</a></p>
 </div>
 
@@ -10,14 +10,16 @@
 
 ## Get started
 
-1. [Download the Windows x64 ZIP](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip) and choose **Extract All**.
-2. Open the extracted folder and launch **Pulse.exe**. Keep the **app** folder and **yt-dlp.exe** beside it. No developer account or API key is required.
+1. [Download Pulse Setup for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe).
+2. Run **Pulse-Setup.exe**. Setup installs Pulse for your Windows account, creates shortcuts and opens the player. No ZIP extraction, API key or developer tools are required.
 3. Search by song or artist, paste a YouTube link, or use the upload button to import local audio. Double-click a playlist in Your Library to play it.
 
-Requires 64-bit Windows 10 or 11 and [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The portable executable is unsigned. If Windows warns about an unknown publisher, check the source and compare the ZIP checksum with the [release](https://github.com/DIONWALID2/Pulse/releases/latest) before deciding whether to run it.
+Supports 64-bit Windows 10 and 11. Setup checks for [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and installs it when missing. That step needs internet access. The player interface is built into Pulse.exe.
+
+This release is unsigned. Windows may ask for confirmation. Verify the file against the [release checksum](https://github.com/DIONWALID2/Pulse/releases/latest) before running it. A [portable ZIP](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip) is also available. Extract the entire ZIP and keep yt-dlp.exe beside Pulse.exe for online playback.
 
 ```powershell
-Get-FileHash .\Pulse-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Pulse-Setup.exe -Algorithm SHA256
 ```
 
 ## Inside Pulse
@@ -46,7 +48,7 @@ For Discord, open the desktop client and enable **Discord activity** in Pulse. A
 - Online searches and playback contact YouTube. Playlist import can contact Spotify. Lyrics requests can send track metadata to LyricsPlus and LRCLIB.
 - Discord sharing starts off. The application ID is public. Listeners never need a bot token or client secret.
 - Listen Along sends encrypted playback updates through the public EMQX relay. The relay can see connection IPs. Listeners do not connect directly to one another. Anyone with an invitation may gain access. End the room to invalidate its code.
-- To update, quit Pulse, extract the new version into a fresh folder and launch it. The local profile is separate from the program files.
+- To update, quit Pulse, run the latest installer. The local profile is separate from the program files.
 
 ## Build from source
 
@@ -59,7 +61,7 @@ node test-discord.mjs
 .\test-window.ps1
 ```
 
-The build creates **preview/Pulse.exe** with its UI and a checksum-verified yt-dlp helper. The window test opens temporary instances using an isolated profile. Rust handles the native window, media helper and Discord IPC. The UI uses JavaScript, Vite and WebView2 through Wry and Tao.
+The build creates **preview/Pulse.exe** with its UI and a checksum-verified yt-dlp helper. The window test runs the standalone executable with an isolated profile. For release packaging, run package.ps1 and then installer.ps1 with Inno Setup 7 on PATH. Rust handles the native window, media helper and Discord IPC. The UI uses JavaScript, Vite and WebView2 through Wry and Tao.
 
 ## Support
 

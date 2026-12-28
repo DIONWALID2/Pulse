@@ -39,11 +39,12 @@ const images=sizes.map((size,i)=>{
 fs.writeFileSync('docs/pulse.png',images.at(-1));
 const exe=NtExecutable.from(fs.readFileSync('target/release/pulse-rust.exe'));
 const res=NtExecutableResource.from(exe);
+fs.writeFileSync('target/Pulse.ico',Buffer.concat([header,...images]));
 const ico=Data.IconFile.from(Buffer.concat([header,...images]));
 Resource.IconGroupEntry.replaceIconsForResource(res.entries,1,1033,ico.icons.map(i=>i.data));
 const info=Resource.VersionInfo.createEmpty();
-info.setFileVersion(0,1,0,0,1033);
-info.setProductVersion(0,1,0,0,1033);
+info.setFileVersion(0,1,1,0,1033);
+info.setProductVersion(0,1,1,0,1033);
 info.setStringValues({lang:1033,codepage:1200},{ProductName:'Pulse',FileDescription:'Pulse',InternalName:'Pulse',OriginalFilename:'Pulse.exe'});
 info.outputToResourceEntries(res.entries);
 res.outputResource(exe);
