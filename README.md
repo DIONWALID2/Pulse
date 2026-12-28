@@ -2,13 +2,19 @@
   <img src="docs/pulse.png" width="94" alt="Pulse waveform logo">
   <h1>Pulse</h1>
   <p>Search YouTube, play local music and listen with friends on Windows.</p>
-  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe"><img alt="Download Pulse for Windows x64" src="https://img.shields.io/badge/Download_for_Windows-x64-ffbe99?style=for-the-badge&amp;labelColor=302445"></a></p>
+  <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Lite.exe"><img alt="Download Pulse for Windows x64" src="https://img.shields.io/badge/Pulse_Lite-4.8_MB-ffbe99?style=for-the-badge&amp;labelColor=302445"></a></p>
   <p><a href="https://github.com/DIONWALID2/Pulse/releases/latest">Release notes and SHA-256</a> · <a href="#listen-with-friends">Listen Along</a> · <a href="#privacy">Privacy</a> · <a href="#build-from-source">Build from source</a></p>
 </div>
 
 ![Pulse on Windows showing the library, mixes, offline switch and player controls](docs/player.png)
 
-## Windows without WebView2
+## Choose a download
+
+**Lite** is a 4.8 MB online installer with all player features. It downloads a 23.7 MB audio helper when the matching version is missing. A fresh installation with WebView2 already present transfers about 28.5 MB. If WebView2 is missing, Setup downloads it automatically. This reduces the initial download, not playback memory usage.
+
+[Regular Setup (28.8 MB)](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe) includes the audio helper. Use it if Lite cannot reach GitHub during installation.
+
+### Windows without WebView2
 
 [Download Pulse Standalone for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Standalone.exe) if you cannot install WebView2 or need to run setup offline. Run this file once. It installs a private copy of the Microsoft rendering engine alongside Pulse. No separate WebView2 installation or administrator account is required. Allow about 1 GB on disk. Streaming and search still need internet access.
 
@@ -16,8 +22,8 @@ Automatic Pulse updates preserve the private runtime. Install a newer standalone
 
 ## Get started
 
-1. [Download Pulse Setup for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Setup.exe).
-2. Run **Pulse-Setup.exe**. Setup installs Pulse for your Windows account, creates shortcuts and opens the player. No ZIP extraction, API key or developer tools are required.
+1. [Download Pulse Lite for Windows x64](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Lite.exe).
+2. Run **Pulse-Lite.exe** while online. Setup installs Pulse for your Windows account, creates shortcuts and opens the player. No ZIP extraction, API key or developer tools are required.
 3. Search by song or artist, paste a YouTube link, or use the upload button to import local audio. Double-click a playlist in Your Library to play it.
 
 Supports 64-bit Windows 10 and 11. Setup checks for [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) and installs it when missing. That step needs internet access. The player interface is built into Pulse.exe.
@@ -25,7 +31,7 @@ Supports 64-bit Windows 10 and 11. Setup checks for [Microsoft Edge WebView2](ht
 This release is unsigned. Windows may ask for confirmation. Verify the file against the [release checksum](https://github.com/DIONWALID2/Pulse/releases/latest) before running it. A [portable ZIP](https://github.com/DIONWALID2/Pulse/releases/latest/download/Pulse-Windows-x64.zip) is also available. Extract the entire ZIP and keep yt-dlp.exe beside Pulse.exe for online playback.
 
 ```powershell
-Get-FileHash .\Pulse-Setup.exe -Algorithm SHA256
+Get-FileHash .\Pulse-Lite.exe -Algorithm SHA256
 ```
 
 ## Automatic updates

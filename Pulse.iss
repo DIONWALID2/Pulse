@@ -13,7 +13,12 @@ OutputDir=target
 OutputBaseFilename=Pulse-Standalone
 SolidCompression=yes
 #else
+#ifdef Lite
+OutputBaseFilename=Pulse-Lite
+SolidCompression=yes
+#else
 OutputBaseFilename=Pulse-Setup
+#endif
 #endif
 SetupIconFile=target\Pulse.ico
 UninstallDisplayIcon={app}\Pulse.exe
@@ -22,13 +27,23 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableFinishedPage=yes
+#ifdef Lite
+Compression=lzma2/ultra64
+#else
 Compression=lzma2/fast
+#endif
 CloseApplications=yes
 RestartApplications=no
 WizardStyle=modern
 
 [Files]
+#ifdef Lite
+#define HelperHash "4ECF269CF8D492DF9A1E5C8B52658A2B531BB18CB7739045229707FA3D8C76B6"
+Source: "{#Payload}\*"; Excludes: "yt-dlp.exe"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+Source: "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe"; DestDir: "{app}"; DestName: "yt-dlp.exe"; Hash: "{#HelperHash}"; ExternalSize: 23676803; Flags: external download ignoreversion; Check: NeedsHelper
+#else
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+#endif
 #ifdef FixedRuntime
 Source: "{#FixedRuntime}\*"; DestDir: "{app}\WebViewRuntime"; Flags: ignoreversion recursesubdirs createallsubdirs
 #else
@@ -47,6 +62,18 @@ Filename: "{app}\Pulse.exe"; WorkingDir: "{app}"; Flags: nowait skipifsilent
 
 #ifndef FixedRuntime
 [Code]
+#ifdef Lite
+function NeedsHelper: Boolean;
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{app}\yt-dlp.exe');
+  Result := True;
+  if FileExists(Path) then
+    Result := CompareText(GetSHA256OfFile(Path), '{#HelperHash}') <> 0;
+end;
+#endif
+
 function RuntimeInstalled: Boolean;
 var
   Key, Version: String;
