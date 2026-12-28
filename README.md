@@ -28,6 +28,10 @@ Install version 0.1.3 or later using Pulse Setup. Online, Pulse checks the lates
 
 Turn off **Automatically update Pulse on quit** in Settings to opt out. Offline mode pauses checks. Portable copies require manual updates. The release signature is for Pulse's updater only. Windows may still show a SmartScreen warning because the installer lacks a trusted Windows publisher certificate.
 
+## Playback and preferences
+
+Preview nine themes in Settings before choosing one. Click outside a dialog to dismiss it. Reopen a download or Spotify conversion using its progress button. Pausing retains completed songs and matches while Pulse stays open. The interrupted download restarts from the beginning of that song. Online playback retries failed streams with increasing delays of up to one minute. Pause or select another song to stop retrying.
+
 ## Inside Pulse
 
 | Feature | How it works |

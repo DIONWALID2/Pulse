@@ -65,7 +65,7 @@ function score(track, v) {
     (alt ? 6 : 0)
   );
 }
-export function transfer({ modal, initial, save, searchText }) {
+export function transfer({ modal, initial, save, searchText, retain }) {
   modal(
     '<div id="transfer"><h2>Import Spotify playlist</h2><p>Paste a public playlist link. For private playlists or missing tracks, use a CSV export with track and artist columns.</p><label class="pref"><input id="autoConvert" type="checkbox" checked>Automatically match and save YouTube tracks</label><input id="playlistURL" placeholder="https://open.spotify.com/playlist/…" aria-label="Playlist URL"><div class="actions"><button class="outline" id="readList">Load playlist</button><label class="outline">Open CSV<input type="file" hidden accept=".csv"></label></div><p id="resultNote" role="status"></p><section hidden><input maxlength="100" aria-label="Playlist name" id="transferName"><div class="actions"><button class="green" id="matchList">Match on YouTube</button><button class="outline" id="keepList" disabled>Save selected</button></div><div id="matches"></div></section></div>',
   );
@@ -80,13 +80,14 @@ export function transfer({ modal, initial, save, searchText }) {
     running = false,
     version = 0;
   const valid = (v) =>
-    v === version && root.isConnected && root.closest("dialog").open;
+    v === version;
   const count = () => {
     const n = tracks.filter((t) => t.choice).length;
     keep.disabled = !n;
     keep.textContent = "Save selected (" + n + ")";
   };
   function reset() {
+    retain(root,"Playlist import");
     version++;
     running = false;
     tracks = [];
@@ -182,12 +183,14 @@ export function transfer({ modal, initial, save, searchText }) {
       version++;
       running = false;
       match.textContent = "Resume";
+      retain(root,"Conversion · Paused");
       note.textContent = "Matching paused.";
       return;
     }
     const v = ++version;
     running = true;
-    match.textContent = "Pause";
+    retain(root,"Converting playlist");
+    match.textContent = "Pause conversion";
     const auto = $("#autoConvert").checked;
     for (const [j, t] of tracks.entries()) {
       if (t.optionsList?.length) continue;
@@ -244,6 +247,7 @@ export function transfer({ modal, initial, save, searchText }) {
       }
     }
     running = false;
+    retain(root,"Review playlist");
     match.textContent = "Retry missing";
     if (auto && $("#autoConvert").checked && tracks.some((t) => t.choice)) {
       keep.click();

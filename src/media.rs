@@ -9,6 +9,7 @@ use std::{
 };
 use wait_timeout::ChildExt;
 static DOWNLOAD: AtomicBool = AtomicBool::new(false);
+static DOWNLOAD_GENERATION: AtomicUsize = AtomicUsize::new(0);
 static SEARCH: AtomicUsize = AtomicUsize::new(0);
 static STREAM: AtomicUsize = AtomicUsize::new(0);
 pub fn valid(s: &str, len: usize) -> bool {
@@ -62,7 +63,7 @@ fn yt() -> Command {
     ]);
     c
 }
-fn download(id: &str, p: &Proxy) -> Option<String> {
+fn download(id: &str, p: &Proxy, generation: usize) -> Option<String> {
     let folder = tempfile::tempdir().ok()?;
     let mut c = yt();
     c.current_dir(folder.path()).args([
@@ -81,7 +82,7 @@ fn download(id: &str, p: &Proxy) -> Option<String> {
         "--",
         &format!("https://www.youtube.com/watch?v={id}"),
     ]);
-    run(c, 180, None)?;
+    run(c, 180, Some((&DOWNLOAD_GENERATION, generation)))?;
     for ext in ["m4a", "webm"] {
         if let Ok(mut f) = fs::File::open(folder.path().join(format!("track.{ext}"))) {
             if !(1..=250 * 1024 * 1024).contains(&f.metadata().ok()?.len()) {
@@ -124,13 +125,18 @@ fn playlist(id: &str) -> Option<String> {
     )
 }
 pub fn start(input: String, p: Proxy) {
+    if input == "pauseDownload" {
+        DOWNLOAD_GENERATION.fetch_add(1, SeqCst);
+        return;
+    }
     if valid(&input, 11) {
         if DOWNLOAD.swap(true, SeqCst) {
             send(&p, format!("{input}:error"));
             return;
         }
+        let generation = DOWNLOAD_GENERATION.load(SeqCst);
         thread::spawn(move || {
-            let result = download(&input, &p);
+            let result = download(&input, &p, generation);
             DOWNLOAD.store(false, SeqCst);
             send(
                 &p,

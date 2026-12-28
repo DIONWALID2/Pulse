@@ -19,8 +19,7 @@ export const saveAudio = (key, blob) =>
   files("readwrite", (store) => store.put(blob, key));
 export const deleteAudio = (key) =>
   files("readwrite", (store) => store.delete(key));
-export async function downloadAudio(url) {
-  const control = new AbortController();
+export async function downloadAudio(url, control = new AbortController()) {
   const timeout = setTimeout(() => control.abort(), 120000);
   try {
     const response = await fetch(url, {

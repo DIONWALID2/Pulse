@@ -302,6 +302,7 @@ if (desktop && !offlineMode) {
 }
 
 function pausePulse() {
+  if (retryTimer) {clearTimeout(retryTimer); retryTimer = null; streamPaused = true; transport();}
   if (resolvingStream) streamPaused = true;
   if (audioMode) audio.pause();
   else player?.pauseVideo?.();
@@ -382,6 +383,7 @@ const room = rooms({
       start(index, true);
       return;
     }
+    if (!data.playing && (resolvingStream || retryTimer)) pausePulse();
     if (resolvingStream || streamFailed || (!audioMode && !ready)) return;
     if (Math.abs(clockTime() - data.at) > 0.65) seekTo(data.at);
     if (data.playing !== playing) {
@@ -481,7 +483,7 @@ let trackShown = "",
   counted = false;
 state.plays ??= {};
 state.seconds ??= 0;
-const themes = ["Dusk", "Glacier", "Rose"];
+const themes = ["Dusk", "Glacier", "Rose", "Midnight", "Forest", "Ember", "Orchid", "Ocean", "Latte"];
 function setTheme(theme) {
   document.body.dataset.theme = theme;
   localStorage.pulseTheme = theme;
@@ -628,11 +630,7 @@ function settings() {
       themes
         .map(
           (t) =>
-            '<button class="swatch ' +
-            t +
-            '" data-action="theme:' +
-            t +
-            '">' +
+            '<button class="swatch" data-theme="'+t+'" aria-pressed="'+(document.body.dataset.theme===t)+'" data-action="theme:'+t+'"><span class="miniTheme" aria-hidden="true"><span></span><b></b><em></em></span>' +
             t +
             (document.body.dataset.theme === t ? icon("check") : "") +
             "</button>",
@@ -1315,7 +1313,7 @@ function transport() {
   );
   let s = songs[current];
   $("footer").innerHTML =
-    `<div class="now"><button class="expandCover" title="Now playing" data-action="expand">${img(current)}</button><div class="songLabel" data-action="expand"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></div><div class="compactDownload">${downloadButton(current)}</div>${like(current)}${btn("add:" + current, "list-music", "Add to playlist", "saveTrack")}</div><div class="center"><div class="controls">${btn("shuffle", "shuffle", "Shuffle", shuffle ? "on" : "")}${btn("prev", "skip-back", "Previous", "filled")}${btn("play", playing ? "pause" : "play", playing ? "Pause" : "Play", "round filled")}${btn("next", "skip-forward", "Next", "filled")}${btn("repeat", "repeat-1", "Repeat track", repeat ? "on" : "")}</div><div class="seek"><small id="elapsed">0:00</small><input type="range" aria-label="Seek" id="position" value="0"><small id="total">${time(s.duration || 0)}</small></div></div><div class="right">${btn("tab:lyrics", "mic-2", "Lyrics")}${btn("tab:queue", "list-music", "Up next")}${downloadButton(current)}${btn("mute", volume ? "volume-2" : "volume-x", "Mute")}<input type="range" aria-label="Volume" id="volume" value="${volume}"></div>`;
+    `<div class="now"><button class="expandCover" title="Now playing" data-action="expand">${img(current)}</button><div class="songLabel" data-action="expand"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></div><div class="compactDownload">${downloadButton(current)}</div>${like(current)}${btn("add:" + current, "list-music", "Add to playlist", "saveTrack")}</div><div class="center"><div class="controls">${btn("shuffle", "shuffle", "Shuffle", shuffle ? "on" : "")}${btn("prev", "skip-back", "Previous", "filled")}${btn("play", playing || retryTimer ? "pause" : "play", retryTimer ? "Pause retry" : playing ? "Pause" : "Play", "round filled")}${btn("next", "skip-forward", "Next", "filled")}${btn("repeat", "repeat-1", "Repeat track", repeat ? "on" : "")}</div><div class="seek"><small id="elapsed">0:00</small><input type="range" aria-label="Seek" id="position" value="0"><small id="total">${time(s.duration || 0)}</small></div></div><div class="right">${btn("tab:lyrics", "mic-2", "Lyrics")}${btn("tab:queue", "list-music", "Up next")}${downloadButton(current)}${btn("mute", volume ? "volume-2" : "volume-x", "Mute")}<input type="range" aria-label="Volume" id="volume" value="${volume}"></div>`;
   $("#volume").oninput = (e) => setVolume(+e.target.value);
   $("#position").oninput = (e) =>
     audioMode
@@ -1394,6 +1392,7 @@ for (const device of [localPlayer, remotePlayer]) {
   device.onplaying = () => {
     if (device !== audio) return;
     if (audioMode) {
+      clearTimeout(retryTimer); retryTimer = null; retryAttempt = retryPosition = 0; streamFailed = false;
       message("");
       status(true);
     }
@@ -1404,6 +1403,23 @@ for (const device of [localPlayer, remotePlayer]) {
   device.onended = () => {
     if (device === audio) step(1, true);
   };
+}
+let retryTimer, retryAttempt = 0, retryPosition = 0;
+function quietRetry() {
+  if (retryTimer || offlineMode || songs[current].offline) return;
+  streamFailed = true;
+  status(false);
+  if (streamPaused) return;
+  const request = playRequest;
+  retryPosition = audio.currentTime || retryPosition;
+  const wait = Math.min(60000, 2000 * 2 ** Math.min(5, retryAttempt++));
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (request !== playRequest || streamPaused) return;
+    if (!navigator.onLine) return quietRetry();
+    start(current, true, true);
+  }, wait);
+  transport();
 }
 let triedBuffer = false;
 async function bufferTrack() {
@@ -1419,7 +1435,7 @@ async function bufferTrack() {
   streams.delete(songs[current].id);
   triedBuffer = true;
   const request = playRequest,
-    position = audio.currentTime || 0;
+    position = audio.currentTime || retryPosition || 0;
   resolvingStream = new AbortController();
   document.body.classList.add("resolving");
   try {
@@ -1432,9 +1448,7 @@ async function bufferTrack() {
     if (!streamPaused) playAudio();
   } catch (e) {
     if (request !== playRequest) return;
-    streamFailed = true;
-    status(false);
-    message(e.message);
+    quietRetry();
   } finally {
     if (request === playRequest) {
       resolvingStream = null;
@@ -1443,14 +1457,9 @@ async function bufferTrack() {
   }
 }
 remotePlayer.onerror = () => {
-  if (
-    audio === remotePlayer &&
-    audio.error &&
-    desktop &&
-    songs[current].id &&
-    !objectURL
-  )
-    bufferTrack();
+  if (audio !== remotePlayer || !audio.error || resolvingStream || streamPaused || !audioMode) return;
+  if (desktop && songs[current].id && !objectURL && !triedBuffer) bufferTrack();
+  else quietRetry();
 };
 function playAudio() {
   const request = playRequest;
@@ -1466,8 +1475,7 @@ function playAudio() {
         !triedBuffer
       )
         return bufferTrack();
-      if (desktop && songs[current].id && !songs[current].offline)
-        streamFailed = true;
+      if (!songs[current].offline) return quietRetry();
       status(false);
       message(
         "Unable to play this source. Try a direct MP3 or audio stream link.",
@@ -1504,7 +1512,9 @@ let resolvingStream = null,
   streamPaused = false;
 let objectURL,
   playRequest = 0;
-async function start(i, automatic = false) {
+async function start(i, automatic = false, retry = false) {
+  clearTimeout(retryTimer); retryTimer = null;
+  if (!retry) { retryAttempt = 0; retryPosition = 0; }
   if (i < 0) i = keepTrack(i);
   if (offlineMode && !songs[i]?.offline)
     return message(
@@ -1518,7 +1528,7 @@ async function start(i, automatic = false) {
   streamPaused = false;
   document.body.classList.remove("resolving");
 
-  counted = false;
+  if (!retry) counted = false;
   speed = 1;
   loopA = loopB = null;
   if (objectURL) {
@@ -1588,6 +1598,7 @@ async function start(i, automatic = false) {
       }
     }
     audio.src = stream || objectURL || s.url;
+    if (retryPosition) audio.currentTime = retryPosition;
     audio.volume = volume / 100;
     if (!streamPaused) playAudio();
   } else {
@@ -1662,6 +1673,44 @@ function step(dir, ended = false) {
     ended,
   );
 }
+// A press inside followed by a release outside is a drag, not dismissal.
+let backdropPress = false;
+function outsideDialog(e) {
+  const r = dialog.getBoundingClientRect();
+  return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+}
+dialog.addEventListener("pointerdown", e => { backdropPress = e.button === 0 && outsideDialog(e); });
+dialog.addEventListener("click", e => {
+  if (backdropPress && outsideDialog(e)) dialog.close();
+  backdropPress = false;
+});
+const jobs = document.createElement("div");
+jobs.id = "backgroundJobs";
+document.body.append(jobs);
+let conversion = null, resumeDownload = null, downloadController = null;
+function jobButton(id,label,open) {
+  let button = jobs.querySelector("#"+id);
+  if (!button) { button = document.createElement("button"); button.id=id; jobs.append(button); }
+  button.textContent=label;
+  button.onclick=open;
+}
+function showDownloads() {
+  modal('<h2>Downloads</h2><div id="downloadReview"></div>');
+  updateReview();
+}
+function toggleDownload() {
+  if (resumeDownload) {
+    const resume = resumeDownload;
+    resumeDownload = null;
+    resume();
+  } else {
+    let release;
+    const wait = new Promise(resolve => {release=resolve});
+    resumeDownload = Object.assign(release,{wait});
+    if (downloadController) {downloadController.paused = true; downloadController.abort();}
+  }
+  updateReview();
+}
 function modal(html) {
   dialog.innerHTML = btn("close", "x", "Close") + html;
   dialog.showModal();
@@ -1685,6 +1734,8 @@ const failures = new Map();
 let review = [],
   batchRunning = false;
 function updateReview() {
+  if (batchRunning) jobButton("downloadJob",resumeDownload ? "Downloads · Paused" : "Downloads",showDownloads);
+  else $("#downloadJob")?.remove();
   const panel = $("#downloadReview");
   if (!panel) return;
   const count = review.filter((i) => songs[i].offline).length;
@@ -1698,6 +1749,7 @@ function updateReview() {
     '" max="' +
     review.length +
     '"></progress>' +
+    (batchRunning ? '<button class="outline" data-action="pauseDownload">'+(resumeDownload ? "Resume downloads" : "Pause downloads")+'</button>' : "") +
     (!desktop && review.some((i) => songs[i].id && !songs[i].offline)
       ? "<p>YouTube streams online. Choose a matching audio file from your device to play that song offline.</p>"
       : "") +
@@ -1707,7 +1759,7 @@ function updateReview() {
         const label = song.offline
           ? "Saved"
           : downloading.has(i)
-            ? "Downloading…"
+            ? (resumeDownload ? "Paused" : "Downloading…")
             : failures.get(i) ||
               (!desktop && !song.url ? "Audio file needed" : "Waiting");
         return (
@@ -1737,18 +1789,19 @@ function updateReview() {
   draw();
 }
 async function downloadList(list) {
-  if (batchRunning) return message("A collection is already downloading.");
+  if (batchRunning) return showDownloads();
   review = [...new Set(list)];
-  modal('<h2>Downloads</h2><div id="downloadReview"></div>');
-  updateReview();
   batchRunning = true;
+  showDownloads();
   try {
     for (const i of review) {
+      while (resumeDownload) await resumeDownload.wait;
       const song = songs[i];
       if (!song.offline && (desktop || song.url)) await download(i, true);
     }
   } finally {
     batchRunning = false;
+    resumeDownload = null;
     updateReview();
     if (!dialog.open)
       message(
@@ -1787,11 +1840,18 @@ async function download(i, batch = false, localFile = null) {
   updateReview();
   if (!batch) message("Downloading " + song.title + "…");
   try {
-    const file = localFile
-      ? await validateAudio(localFile)
-      : song.id
-        ? await validateAudio(await getAudio(song.id))
-        : await downloadAudio(song.url);
+    let file;
+    if (localFile) file = await validateAudio(localFile);
+    else while (!file) {
+      while (resumeDownload) await resumeDownload.wait;
+      const controller = downloadController = new AbortController();
+      try {
+        file = song.id ? await validateAudio(await getAudio(song.id,controller.signal)) : await downloadAudio(song.url,controller);
+      } catch (error) {
+        if (!controller.signal.aborted || !controller.paused) throw error;
+      } finally { downloadController = null; }
+    }
+    while (resumeDownload) await resumeDownload.wait;
     await saveAudio(audioKey(song), file);
     if (song.id) state.copies[song.id] = true;
     song.offline = true;
@@ -1869,7 +1929,16 @@ function action(key) {
   if (a === "transfer") {
     if (!desktop || offlineMode)
       return message("Use the Windows app in online mode to match songs.");
+    if (conversion) {
+      modal("");
+      dialog.append(conversion);
+      return;
+    }
     return transfer({
+      retain(root, label) {
+        conversion = root;
+        jobButton("conversionJob",label,()=>action("transfer"));
+      },
       modal,
       searchText,
       initial: page === "Search" ? search.value : "",
@@ -1877,8 +1946,10 @@ function action(key) {
         const ids = [...new Set(tracks.map(storeTrack))];
         state.lists.unshift([name, ids]);
         save();
-        dialog.close();
-        go("p0");
+        const foreground = dialog.open && dialog.contains(conversion);
+        conversion = null;
+        $("#conversionJob")?.remove();
+        if (foreground) { dialog.close(); go("p0"); } else render();
         message(
           ids.length +
             " of " +
@@ -1976,16 +2047,17 @@ function action(key) {
     if (queue.length) return start(queue[0]);
     return;
   }
+  if (a === "pauseDownload") return toggleDownload();
   if (a === "batch") return downloadList(visible);
   if (a === "attach") return attach(i);
-  if (a === "retryDownload") return download(i);
-  if (a === "download") return songs[i].url ? download(i) : downloadList([i]);
+  if (a === "retryDownload") return downloadList(review.filter(j => !songs[j].offline));
+  if (a === "download") return downloadList([i]);
   if (a === "downloadLink") {
     const track = source();
     if (track && (track.url || desktop)) {
       const j = storeTrack(track);
       save();
-      return track.id ? downloadList([j]) : download(j);
+      return downloadList([j]);
     }
     return;
   }
@@ -2014,6 +2086,7 @@ function action(key) {
     return start(selected);
   }
   if (a === "play") {
+    if (retryTimer) return pausePulse();
     if (resolvingStream) {
       streamPaused = !streamPaused;
       return message(

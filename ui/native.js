@@ -2,11 +2,15 @@ const bridge =
   location.origin === "https://pulse.localhost" && window.pulseBridge;
 export const desktop = !!bridge;
 let pending = Promise.resolve();
-export function getAudio(id) {
+export function getAudio(id, signal) {
   const run = () =>
     new Promise((resolve, reject) => {
+      if (signal?.aborted) return reject(new DOMException("Paused", "AbortError"));
+      const pause = () => bridge.postMessage("pauseDownload");
+      signal?.addEventListener("abort", pause, { once: true });
       const parts = [];
       function finish(error, type) {
+        signal?.removeEventListener("abort", pause);
         clearTimeout(timeout);
         bridge.removeEventListener("message", receive);
         if (error)
