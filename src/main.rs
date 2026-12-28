@@ -3,6 +3,7 @@ use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtW
 
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 mod discord;
+mod instance;
 mod media;
 mod update;
 use std::{borrow::Cow, fs, path::PathBuf, sync::mpsc, thread};
@@ -77,6 +78,9 @@ fn main() {
         std::env::set_var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", runtime);
     }
     let events = EventLoopBuilder::<String>::with_user_event().build();
+    if !instance::primary(events.create_proxy()) {
+        return;
+    }
     let logo = tao::window::Icon::from_resource(1, None).ok();
     let window = WindowBuilder::new()
         .with_window_icon(logo.clone())
@@ -159,11 +163,37 @@ fn main() {
     let mut old = None;
 
     let mut tray = None;
+    let mut background = false;
     let tray_proxy = events.create_proxy();
     events.run(move |event, _, control| {
         *control = ControlFlow::Wait;
         match event {
             Event::LoopDestroyed => updates.install(),
+            Event::MainEventsCleared => {
+                let hidden = !window.is_visible() || window.is_minimized();
+                if background != hidden {
+                    background = hidden;
+                    let _ = view.evaluate_script(&format!("window.pulseBackground?.({hidden})"));
+                    use webview2_com::Microsoft::Web::WebView2::Win32::*;
+                    use windows_core::Interface;
+                    use wry::WebViewExtWindows;
+                    // The WebView and controller belong to this UI thread.
+                    unsafe {
+                        let _ = view.controller().SetIsVisible(!hidden);
+                        if let Ok(core) = view
+                            .controller()
+                            .CoreWebView2()
+                            .and_then(|v| v.cast::<ICoreWebView2_19>())
+                        {
+                            let _ = core.SetMemoryUsageTargetLevel(if hidden {
+                                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+                            } else {
+                                COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+                            });
+                        }
+                    }
+                }
+            }
 
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,

@@ -126,3 +126,6 @@ dialog .themeList { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
 #backgroundJobs { position:fixed; z-index:22; bottom:calc(var(--bottom) + 8px); right:18px; display:flex; gap:6px; flex-wrap:wrap; }
 #backgroundJobs button { padding:10px 15px; background:var(--green); color:#171322; border-radius:18px; font-size:13px; }
 #downloadReview progress { display:block; width:100%; accent-color:var(--green); margin-bottom:12px; }
+
+body.backgroundPlayer { background: var(--base); }
+.backgroundPlayer > :is(main,aside,footer,#stage,#windowBar) { visibility:hidden; content-visibility:hidden; }

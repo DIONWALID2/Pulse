@@ -32,7 +32,11 @@ try {
  Start-Sleep -Milliseconds 1500
  if ($p.HasExited -or [Win]::IsWindowVisible($h)) { throw "Pulse must stay running with its window hidden" }
  $p.Refresh()
- Write-Output 'PASS Pulse stays running without a visible taskbar window'
+ $second=Start-Process "$dir\Pulse.exe" -PassThru
+ if (!$second.WaitForExit(4000)) { Stop-Process -Id $second.Id; throw "Duplicate player stayed open" }
+ Start-Sleep -Milliseconds 750
+ if (![Win]::IsWindowVisible($h)) { throw "Second launch did not restore Pulse" }
+ Write-Output 'PASS tray hide and single-instance restore'
 } finally {
  if($p -and !$p.HasExited){Stop-Process -Id $p.Id}
 }

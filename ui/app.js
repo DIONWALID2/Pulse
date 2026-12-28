@@ -122,6 +122,11 @@ const $ = (s) => document.querySelector(s),
 const icon = (n) => '<i data-lucide="' + n + '"></i>';
 const btn = (a, n, t, c = "") =>
   `<button class="${c}" data-action="${a}" title="${t}" aria-label="${t}">${icon(n)}</button>`;
+let uiTimer, lyricTimer;
+let background = false;
+let gaming = localStorage.gaming !== "off";
+let needsRender=false;
+const savingPower=()=>background && gaming;
 const offlineMode = localStorage.pulseOffline === "on";
 if (desktop) {
   document.body.classList.add("nativeWindow");
@@ -152,7 +157,8 @@ offlineSwitch.title = offlineMode
 const cachedArt = new Map();
 const artwork = song => cachedArt.get(song.id) ||
   (offlineMode || !navigator.onLine ? "assets/local.svg" : song.cover);
-const img = i => `<img loading="lazy" src="${artwork(songs[i])}" alt="">`;
+const thumbnail = song => artwork(song).replace("/maxresdefault.jpg","/mqdefault.jpg");
+const img = i => `<img loading="lazy" src="${thumbnail(songs[i])}" alt="">`;
 function playlistArt(list) {
   const first = list.find(i => songs[i]?.id);
   return first === undefined ? icon("music") : img(first);
@@ -166,10 +172,12 @@ async function rememberArt(song) {
   if (!song.id || !song.cover.startsWith("https://i.ytimg.com/")) return;
   try {
     const cache = await caches.open("pulse-art-v1");
-    const hit = await cache.match(song.cover);
+    const small = song.cover.replace("/maxresdefault.jpg", "/mqdefault.jpg");
+    const hit = await cache.match(small);
     if (offlineMode || !navigator.onLine) {
-      if (hit) cachedArt.set(song.id, URL.createObjectURL(await hit.blob()));
-    } else if (!hit) await cache.add(song.cover);
+      const saved = hit || await cache.match(song.cover);
+      if (saved) cachedArt.set(song.id, URL.createObjectURL(await saved.blob()));
+    } else if (!hit) await cache.add(small);
   } catch { /* Artwork is optional when storage or YouTube is unavailable. */ }
 }
 const time = (n) =>
@@ -505,6 +513,7 @@ function openStage(which = tab) {
 function closeStage() {
   document.body.classList.remove("listening");
   stage.hidden = true;
+  updateTimers();
 }
 new ResizeObserver(() => positionVideo()).observe($(".record"));
 function positionVideo() {
@@ -521,6 +530,8 @@ function positionVideo() {
 new ResizeObserver(positionVideo).observe($(".visual"));
 window.addEventListener("resize", positionVideo);
 function paintStage() {
+  updateTimers();
+  if (savingPower()) return;
   if (stage.hidden) {
     if (document.body.classList.contains("mini") && audioMode) ensureLyrics();
     return;
@@ -582,12 +593,12 @@ function ensureLyrics() {
   }
 }
 function displayClock(t) {
-  if (document.body.classList.contains("mini") && audioMode) {
+  if (!savingPower() && document.body.classList.contains("mini") && audioMode) {
     const active = lyrics.currentLine(t) || songs[current].title;
     if ($("#miniText").textContent !== active)
       $("#miniText").textContent = active;
   }
-  if (!stage.hidden && tab !== "queue" && !playing) lyrics.tick(t);
+  if (!savingPower() && !stage.hidden && tab !== "queue" && !playing) lyrics.tick(t);
   if (playing && loopB !== null && t >= loopB) seekTo(loopA);
   const now = performance.now();
   if (playing && lastTime && now - lastTime < 3000) {
@@ -639,7 +650,7 @@ function settings() {
       '</div><label class="pref"><input type="checkbox" id="autoStage" ' +
       (localStorage.pulseExpand !== "no" ? "checked" : "") +
       ">Open Now Playing when a track starts</label>" +
-      (desktop ? '<label class="pref"><input type="checkbox" id="minimizeOnClose" ' +
+      (desktop ? '<label class="pref"><input type="checkbox" id="gaming" '+(gaming ? "checked" : "")+'>Gaming mode · reduce background activity</label><label class="pref"><input type="checkbox" id="minimizeOnClose" ' +
         (localStorage.minimizeOnClose !== "no" ? "checked" : "") +
         '>Hide Pulse in the system tray when I close it</label><p>X hides Pulse from the taskbar and keeps music playing. Click the tray icon to reopen, or right-click it and select Quit Pulse. Turn this off to quit with X.</p><label class="pref"><input type="checkbox" id="autoUpdates" ' +
         (localStorage.autoUpdates !== "no" ? "checked" : "") +
@@ -668,6 +679,10 @@ function settings() {
         .join(""),
   );
   if (desktop) {
+    $("#gaming").onchange = e => {
+      gaming = e.target.checked;
+      localStorage.gaming = gaming ? "on" : "off";
+    };
     $("#minimizeOnClose").onchange = e => {
       localStorage.minimizeOnClose = e.target.checked ? "yes" : "no";
       applyClosePreference();
@@ -883,7 +898,7 @@ function cards() {
           '<button data-action="go:m' +
           j +
           '"><div class="art" style="background-image:url(' +
-          artwork(songs[m[0]]) +
+          thumbnail(songs[m[0]]) +
           ')"><small>0' +
           (j + 1) +
           "</small>" +
@@ -961,6 +976,7 @@ function heading(t, a) {
   return `<div class="heading"><h2>${t}</h2><button data-action="go:${a}">Show all</button></div>`;
 }
 function render() {
+  if (savingPower()) { needsRender=true; return; }
   if (location.hostname === "127.0.0.1" && !$("#switchHost")) {
     const link = document.createElement("a");
     link.id = "switchHost";
@@ -1307,6 +1323,7 @@ function downloadButton(i) {
     : btn("download:" + i, "download", "Download for offline listening", "downloadMain");
 }
 function transport() {
+  if (savingPower()) { needsRender=true; return; }
   document.body.style.setProperty(
     "--miniArt",
     "url(" + artwork(songs[current]) + ")",
@@ -1332,6 +1349,7 @@ function tick() {
       0,
     t = (localTrack ? audio.currentTime : player?.getCurrentTime?.()) || 0;
   displayClock(t);
+  if (savingPower()) return;
   $("#elapsed").textContent = time(t);
   $("#total").textContent = Number.isFinite(d) ? time(d) : "LIVE";
   if (!Number.isFinite(d)) d = 0;
@@ -1499,9 +1517,9 @@ function resolveSong(id, signal) {
 }
 function scheduleNext() {
   clearTimeout(warmTimer);
-  if (!desktop || offlineMode) return;
+  if (savingPower() || !desktop || offlineMode) return;
   warmTimer = setTimeout(() => {
-    if (!playing || shuffle || repeat || receiving || sleepUntil === -1) return;
+    if (savingPower() || !playing || shuffle || repeat || receiving || sleepUntil === -1) return;
     const next = songs[queue[queue.indexOf(current) + 1]];
     if (next?.id && !next.offline)
       resolveSong(next.id, new AbortController().signal).catch(() => {});
@@ -2270,13 +2288,44 @@ document.body.classList.toggle("web", !desktop);
 if (offlineMode) $('[data-action="lookup"]').hidden = true;
 render();
 transport();
-Promise.all(songs.filter((song, i) => i < 16 || song.offline).map(rememberArt)).then(() => {
+async function populateArt() {
+  const list = songs.filter((song, i) => i < 16 || song.offline);
+  for (let i = 0; i < list.length; i += 4)
+    await Promise.all(list.slice(i,i+4).map(rememberArt));
+}
+populateArt().then(() => {
   if (cachedArt.size) { render(); transport(); }
 });
 discord.update();
-setInterval(tick, 200);
-// Keep the lyric animation idle outside the visible player.
-setInterval(() => {
-  if (playing && !stage.hidden && tab !== "queue" && !document.hidden)
-    lyrics.tick(clockTime());
-}, 50);
+
+function updateTimers() {
+  clearInterval(uiTimer);
+  clearInterval(lyricTimer);
+  uiTimer = setInterval(() => {
+    if (playing || sleepUntil > 0) tick();
+  }, savingPower() && loopB === null ? 1000 : 200);
+  if (!background && playing && !stage.hidden && tab !== "queue")
+    lyricTimer = setInterval(() => lyrics.tick(clockTime()),50);
+}
+window.pulseBackground = hidden => {
+  if (hidden === background) return;
+  background = hidden;
+  document.body.classList.toggle("backgroundPlayer",savingPower());
+  if (savingPower()) {
+    clearTimeout(warmTimer);
+    // Drop large lists while the user cannot see them. Keep audio and open forms alive.
+    if ($("article").childElementCount > 100 || $("#upNext").childElementCount > 100) {
+      $("article").replaceChildren();
+      $("#upNext").replaceChildren();
+      needsRender=true;
+    }
+  }
+  if (!hidden) {
+    if (needsRender) { needsRender=false; render(); transport(); }
+    tick();
+    if (playing) scheduleNext();
+  }
+  updateTimers();
+};
+document.addEventListener("visibilitychange",()=>window.pulseBackground(document.hidden));
+updateTimers();

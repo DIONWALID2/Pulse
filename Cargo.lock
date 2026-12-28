@@ -1869,7 +1869,7 @@ dependencies = [
 
 [[package]]
 name = "pulse-rust"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "base64",
  "ed25519-dalek",
@@ -1880,6 +1880,8 @@ dependencies = [
  "tempfile",
  "tray-icon",
  "wait-timeout",
+ "webview2-com",
+ "windows-core",
  "wry",
 ]
 

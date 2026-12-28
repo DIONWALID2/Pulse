@@ -1,8 +1,10 @@
 [package]
 name="pulse-rust"
-version="0.1.8"
+version="0.1.9"
 edition="2021"
 [dependencies]
+webview2-com="0.38"
+windows-core="0.61"
 tray-icon = { version = "0.21", default-features = false }
 ed25519-dalek="2"
 sha2="0.10"
