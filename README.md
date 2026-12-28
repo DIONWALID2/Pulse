@@ -22,6 +22,12 @@ This release is unsigned. Windows may ask for confirmation. Verify the file agai
 Get-FileHash .\Pulse-Setup.exe -Algorithm SHA256
 ```
 
+## Automatic updates
+
+Install version 0.1.3 or later using Pulse Setup. Online, Pulse checks the latest stable GitHub release on startup and every six hours. It verifies a signed manifest and the installer digest, then installs on full exit. Use **Settings → Quit Pulse** when an update is ready. Minimizing keeps the current version running. Open Pulse normally after setup finishes.
+
+Turn off **Automatically update Pulse on quit** in Settings to opt out. Offline mode pauses checks. Portable copies require manual updates. The release signature is for Pulse's updater only. Windows may still show a SmartScreen warning because the installer lacks a trusted Windows publisher certificate.
+
 ## Inside Pulse
 
 | Feature | How it works |

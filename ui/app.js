@@ -562,6 +562,27 @@ function applyClosePreference() {
   if (desktop) window.pulseBridge.postMessage(localStorage.minimizeOnClose === "no" ? "close:exit" : "close:minimize");
 }
 applyClosePreference();
+let updateStatus = "Checking for updates…";
+function refreshUpdateLabel() {
+  const el = $("#updateStatus");
+  if (el) el.textContent = offlineMode ? "Offline mode pauses updates." :
+    localStorage.autoUpdates === "no" ? "Automatic updates are off." : updateStatus;
+}
+function checkUpdates() {
+  if (desktop && !offlineMode && localStorage.autoUpdates !== "no")
+    window.pulseBridge.postMessage("updates:on");
+}
+if (desktop && !offlineMode) {
+  window.pulseBridge.addEventListener("message", ({data}) => {
+    if (typeof data === "string" && data.startsWith("update:")) {
+      updateStatus = data.slice(7);
+      refreshUpdateLabel();
+      if (updateStatus.startsWith("Update ready")) message(updateStatus);
+    }
+  });
+  checkUpdates();
+  setInterval(checkUpdates, 6 * 60 * 60 * 1000);
+}
 function settings() {
   modal(
     '<h2>Settings</h2><div class="themeList">' +
@@ -583,7 +604,9 @@ function settings() {
       ">Open Now Playing when a track starts</label>" +
       (desktop ? '<label class="pref"><input type="checkbox" id="minimizeOnClose" ' +
         (localStorage.minimizeOnClose !== "no" ? "checked" : "") +
-        '>Minimize when I close Pulse</label><button class="plist quitPulse" id="quitPulse">Quit Pulse</button>' : "") +
+        '>Minimize when I close Pulse</label><label class="pref"><input type="checkbox" id="autoUpdates" ' +
+        (localStorage.autoUpdates !== "no" ? "checked" : "") +
+        '>Automatically update Pulse on quit</label><p id="updateStatus" role="status"></p><button class="plist quitPulse" id="quitPulse">Quit Pulse</button>' : "") +
       "<button class='outline' data-action='eq'>Equalizer</button><button class='plist' data-action='sleep'>Sleep timer</button><button class='plist' data-action='discord'>Discord activity</button><h2>Listening stats</h2><p>" +
       Math.floor(state.seconds / 60) +
       " minutes · " +
@@ -611,6 +634,13 @@ function settings() {
     $("#minimizeOnClose").onchange = e => {
       localStorage.minimizeOnClose = e.target.checked ? "yes" : "no";
       applyClosePreference();
+    };
+    refreshUpdateLabel();
+    $("#autoUpdates").onchange = e => {
+      localStorage.autoUpdates = e.target.checked ? "yes" : "no";
+      if (e.target.checked) checkUpdates();
+      else window.pulseBridge.postMessage("updates:off");
+      refreshUpdateLabel();
     };
     $("#quitPulse").onclick = () => window.pulseBridge.postMessage("app:quit");
   }

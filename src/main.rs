@@ -4,6 +4,7 @@ use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows};
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 mod discord;
 mod media;
+mod update;
 use std::{borrow::Cow, fs, path::PathBuf, sync::mpsc, thread};
 use tao::{
     dpi::LogicalSize,
@@ -40,6 +41,8 @@ fn main() {
     let mut context = WebContext::new(Some(
         PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap()).join("PulseRust/WebView"),
     ));
+    let updates = update::Updater::default();
+    let check = updates.clone();
     let p = events.create_proxy();
     let (tx, rx) = mpsc::channel();
     let rpc = p.clone();
@@ -77,6 +80,10 @@ fn main() {
                 return;
             }
             let s = req.into_body();
+            if matches!(s.as_str(), "updates:on" | "updates:off") {
+                check.request(p.clone(), s == "updates:on");
+                return;
+            }
             if matches!(
                 s.as_str(),
                 "mini:on" | "mini:off" | "app:quit" | "close:minimize" | "close:exit"
@@ -96,6 +103,7 @@ fn main() {
     events.run(move |event, _, control| {
         *control = ControlFlow::Wait;
         match event {
+            Event::LoopDestroyed => updates.install(),
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..
