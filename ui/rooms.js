@@ -84,7 +84,7 @@ async function prepare(code) {
     },
   };
 }
-export function rooms({ snapshot, follow, changed }) {
+export function rooms({ snapshot, follow, changed, now = Date.now }) {
   let current = null,
     status = "";
   function update(note) {
@@ -97,7 +97,7 @@ export function rooms({ snapshot, follow, changed }) {
     const data = await session.channel.seal({
       ...payload,
       ...extra,
-      sent: Date.now(),
+      sent: session.now(),
       seq: ++session.seq,
     });
     if (session.client.connected)
@@ -135,14 +135,20 @@ export function rooms({ snapshot, follow, changed }) {
       lastSeq: 0,
       guests: new Map(),
       id: "",
-      lastSeen: Date.now(),
+      lastSeen: performance.now(), now, offset: 0,
     });
     update("Connecting to the relay…");
     const fail = () => {
       if (s === current)
         stop("Relay unavailable or room closed. Check the code and try again.");
     };
-    s.wait = setTimeout(fail, 20000);
+    const retry = () => {
+      if (s !== current) return;
+      clearInterval(s.timer);
+      if (!s.wait) s.wait = setTimeout(fail, 45000);
+      update("Reconnecting to the relay?");
+    };
+    s.wait = setTimeout(fail, 45000);
     try {
       const [{ default: mqtt }, channel] = await Promise.all([
         import("mqtt"),
@@ -153,13 +159,13 @@ export function rooms({ snapshot, follow, changed }) {
       const client = (s.client = mqtt.connect(relay, {
         clientId: "pulse" + encode(random(12)),
         clean: true,
-        reconnectPeriod: 0,
+        resubscribe: false, reconnectPeriod: 2500,
         connectTimeout: 10000,
         keepalive: 20,
         protocolVersion: 4,
       }));
-      client.on("error", fail);
-      client.on("close", fail);
+      client.on("error", retry);
+      client.on("close", retry);
       client.on("connect", () => {
         if (current !== s) return;
         client.subscribe(
@@ -170,13 +176,17 @@ export function rooms({ snapshot, follow, changed }) {
             if (s.host) {
               s.id = channel.code;
               clearTimeout(s.wait);
+              s.wait = null;
               update("Hosting");
             } else update("Waiting for the host…");
             send(s).catch(fail);
             s.timer = setInterval(
               () => {
                 if (current !== s) return;
-                if (!s.host && Date.now() - s.lastSeen > 15000) return fail();
+                if (!s.host && performance.now() - s.lastSeen > 15000 && !s.wait) {
+                  update("Waiting for the host to reconnect?");
+                  s.wait = setTimeout(fail, 30000);
+                }
                 for (const [guest, seen] of s.guests)
                   if (Date.now() - seen > 20000) {
                     s.guests.delete(guest);
@@ -184,7 +194,7 @@ export function rooms({ snapshot, follow, changed }) {
                   }
                 send(s).catch(fail);
               },
-              s.host ? 1800 : 6000,
+              s.host ? 1800 : 4000,
             );
           },
         );
@@ -201,8 +211,7 @@ export function rooms({ snapshot, follow, changed }) {
           if (
             !data ||
             s !== current ||
-            !Number.isFinite(data.sent) ||
-            Math.abs(data.sent - Date.now()) > 30000
+            !Number.isFinite(data.sent)
           )
             return;
           if (s.host) {
@@ -215,10 +224,10 @@ export function rooms({ snapshot, follow, changed }) {
             if (data.bye) s.guests.delete(data.guest);
             else if (count < 100 || s.guests.has(data.guest))
               s.guests.set(data.guest, Date.now());
-            if (count !== s.guests.size) {
-              changed();
-              publish();
-            }
+            if (count !== s.guests.size) changed();
+            // Sign a reply bound to the guest's fresh session and request time.
+            if (!data.bye && s.guests.has(data.guest))
+              send(s, { reply: data.guest, echo: data.sent }).catch(retry);
             return;
           }
           if (
@@ -227,6 +236,13 @@ export function rooms({ snapshot, follow, changed }) {
             data.seq <= s.lastSeq
           )
             return;
+          const received = now();
+          if (data.reply === s.guest && Number.isFinite(data.echo)) {
+            const roundTrip = received - data.echo;
+            if (roundTrip >= 0 && roundTrip < 10000)
+              s.offset = received - roundTrip / 2 - data.sent;
+          }
+          if (Math.abs(received - data.sent - s.offset) > 30000) return;
           if (data.bye) return stop("The host ended the session.");
           if (
             data.id !== null &&
@@ -243,7 +259,8 @@ export function rooms({ snapshot, follow, changed }) {
             return;
           clearTimeout(s.wait);
           s.id = code;
-          s.lastSeen = Date.now();
+          s.wait = null;
+          s.lastSeen = performance.now();
           s.lastSeq = data.seq;
           const next = data.id
             ? "Listening along"
@@ -252,7 +269,7 @@ export function rooms({ snapshot, follow, changed }) {
           if (data.playing)
             data.at += Math.max(
               0,
-              Math.min(1, (Date.now() - data.sent) / 1000),
+              Math.min(1, (received - data.sent - s.offset) / 1000),
             );
           follow(data.id ? data : null);
         } catch {
