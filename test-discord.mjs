@@ -18,3 +18,5 @@ playing=false;rpc.update();assert.equal(sent.at(-1).join,undefined);
 playing=true;rpc.update();invite=null;rpc.update();assert.equal(sent.at(-1).join,undefined);
 receive("invalid");receive(code);assert.deepEqual(joined,[code]);
 console.log("PASS opt-in, invite removal, pause and incoming join validation");
+
+localStorage.rpcCompat="yes";rpc.update(true);assert.equal(sent.at(-1).compat,true);assert.equal(sent.at(-1).join,undefined);

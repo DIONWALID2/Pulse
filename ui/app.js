@@ -643,7 +643,7 @@ function settings() {
       ">Open Now Playing when a track starts</label>" +
       (desktop ? '<label class="pref"><input type="checkbox" id="minimizeOnClose" ' +
         (localStorage.minimizeOnClose !== "no" ? "checked" : "") +
-        '>Minimize to taskbar when I close Pulse</label><p>When checked, X keeps playback going. Right-click the Pulse tray icon and choose Quit Pulse to exit. Uncheck to quit with X.</p><label class="pref"><input type="checkbox" id="autoUpdates" ' +
+        '>Hide Pulse in the system tray when I close it</label><p>X hides Pulse from the taskbar and keeps music playing. Click the tray icon to reopen, or right-click it and select Quit Pulse. Turn this off to quit with X.</p><label class="pref"><input type="checkbox" id="autoUpdates" ' +
         (localStorage.autoUpdates !== "no" ? "checked" : "") +
         '>Automatically update Pulse on quit</label><p id="updateStatus" role="status"></p><button class="plist quitPulse" id="quitPulse">Quit Pulse</button>' : "") +
       "<button class='outline' data-action='eq'>Equalizer</button><button class='plist' data-action='sleep'>Sleep timer</button><button class='plist' data-action='discord'>Discord activity</button><h2>Listening stats</h2><p>" +

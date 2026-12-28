@@ -29,6 +29,9 @@ fn activity(v: &Value) -> Value {
     };
     let mut a =
         json!({"type":2,"details":title,"state":v["artist"],"timestamps":{"start":v["start"]}});
+    if v["compat"] == true {
+        a["type"] = json!(0);
+    }
     if let Some(id) = v["video"].as_str().filter(|s| media::valid(s, 11)) {
         a["assets"] = json!({"large_image":format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg"),"large_text":title});
     }
@@ -172,4 +175,13 @@ fn private_by_default() {
     assert_eq!(activity(&v)["secrets"]["join"], v["join"]);
     v["title"] = Value::Null;
     assert!(activity(&v).is_null());
+}
+
+#[test]
+fn compatibility_keeps_track_and_privacy() {
+    let v = json!({"title":"Song","artist":"Artist","compat":true});
+    assert_eq!(activity(&v)["type"], 0);
+    assert_eq!(activity(&v)["details"], "Song");
+    assert!(activity(&v)["secrets"].is_null());
+    assert_eq!(activity(&json!({"title":"Song"}))["type"], 2);
 }

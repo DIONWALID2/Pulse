@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId=Pulse.DIONWALID2
 AppName=Pulse
-AppVersion=0.1.5
+AppVersion=0.1.6
 AppPublisher=DIONWALID2
 AppPublisherURL=https://github.com/DIONWALID2/Pulse
 DefaultDirName={localappdata}\Programs\Pulse

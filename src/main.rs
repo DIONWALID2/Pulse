@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"]
-use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows};
+use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtWindows};
 
 include!(concat!(env!("OUT_DIR"), "/assets.rs"));
 mod discord;
@@ -65,6 +65,10 @@ fn notification_icon(proxy: Proxy) -> Option<tray_icon::TrayIcon> {
         }
     }));
     Some(tray)
+}
+fn hide_to_tray(window: &tao::window::Window) {
+    let _ = window.set_skip_taskbar(true);
+    window.set_visible(false);
 }
 fn main() {
     let events = EventLoopBuilder::<String>::with_user_event().build();
@@ -148,7 +152,7 @@ fn main() {
         .build(&window)
         .unwrap();
     let mut old = None;
-    let mut minimize = false;
+
     let mut tray = None;
     let tray_proxy = events.create_proxy();
     events.run(move |event, _, control| {
@@ -160,8 +164,8 @@ fn main() {
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                if minimize && !window.is_minimized() {
-                    window.set_minimized(true);
+                if tray.is_some() {
+                    hide_to_tray(&window);
                 } else {
                     *control = ControlFlow::Exit;
                 }
@@ -172,20 +176,20 @@ fn main() {
                 }
                 "win:toggle" => window.set_maximized(!window.is_maximized()),
                 "win:min" => window.set_minimized(true),
-                "win:close" if minimize => window.set_minimized(true),
+                "win:close" if tray.is_some() => hide_to_tray(&window),
                 "win:close" | "app:quit" => *control = ControlFlow::Exit,
                 "app:restore" => {
+                    window.set_visible(true);
+                    let _ = window.set_skip_taskbar(false);
                     window.set_minimized(false);
                     window.set_focus();
                 }
                 "close:minimize" => {
-                    minimize = true;
                     if tray.is_none() {
                         tray = notification_icon(tray_proxy.clone())
                     }
                 }
                 "close:exit" => {
-                    minimize = false;
                     tray = None;
                 }
                 "mini:on" => {

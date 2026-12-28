@@ -38,7 +38,7 @@ Turn off **Automatically update Pulse on quit** in Settings to opt out. Offline 
 | Spotify import | In Your Library, import a public playlist link or CSV. Pulse matches songs to YouTube. Public embeds may omit tracks and automatic matches can be wrong. Use manual review for more control. |
 | Lyrics | Open Now Playing for synchronized lyrics. Word timing depends on the available source. |
 | Personalization | Choose a theme, adjust the equalizer or set a sleep timer in Settings. |
-| Background playback | The X minimizes Pulse to the taskbar by default. Right-click the Pulse notification icon and select **Quit Pulse**, or close the minimized window from the taskbar. Choose **Settings → Quit Pulse** to exit, or turn off **Minimize when I close Pulse**. |
+| Background playback | X hides Pulse in the system tray by default. Click its tray icon to restore it or right-click and choose **Quit Pulse**. Turn off **Hide Pulse in the system tray when I close it** in Settings to quit with X. The minimize button keeps Pulse on the taskbar. |
 
 Spotify import transfers playlist metadata only. Online playback depends on provider availability, region and network conditions. No recordings come with Pulse.
 
@@ -46,7 +46,7 @@ Spotify import transfers playlist metadata only. Online playback depends on prov
 
 Open **Listen Along**, start a room and send its code privately. Guests enter the code in their own copy of Pulse. The host controls playback and each device streams its own audio.
 
-For Discord, open the desktop client and enable **Discord activity** in Pulse. Artwork is optional. Hosts can turn on **Allow joining from Discord** for the current room while a YouTube song plays. Guests should have Pulse open, enable activity and confirm the join prompt. Discord joining is experimental and has not been verified between two live accounts. Use the room code if Join is missing.
+For Discord, open the desktop client and enable **Discord activity** in Pulse. Artwork is optional. If friends cannot see a song, select **Show as Playing Pulse instead of Listening** and refresh activity. Pulse can confirm Discord accepted the track locally, but cannot check another person’s profile view. Hosts can turn on **Allow joining from Discord** for the current room while a YouTube song plays. Guests should have Pulse open, enable activity and confirm the join prompt. Discord joining is experimental and has not been verified between two live accounts. Use the room code if Join is missing.
 
 ## Privacy
 
